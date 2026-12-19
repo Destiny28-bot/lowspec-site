@@ -1,0 +1,6 @@
+{
+  "ragtag": {"ram": 4, "cpu": "Dual Core", "gpu": "GTX 660"},
+  "burg tag": {"ram": 4, "cpu": "Dual Core", "gpu": "GTX 660"},
+  "flying tank": {"ram": 2, "cpu": "Dual Core", "gpu": "Intel HD 4000"},
+  "spring tales": {"ram": 2, "cpu": "Dual Core", "gpu": "Integrated"}
+}
