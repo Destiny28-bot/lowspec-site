@@ -20,7 +20,8 @@ def index():
         url = f"https://www.cheapshark.com/api/1.0/games?title={q}&limit=20"
         try:
             res = requests.get(url, headers=HEADERS, timeout=10).json()
-        except Exception:
+        except Exception as e:
+            print("API ERROR 1:", e)
             res = []
         if isinstance(res, list):
             for g in res:
@@ -34,7 +35,8 @@ def index():
         url = "https://www.cheapshark.com/api/1.0/deals?storeID=1&upperPrice=15&pageSize=20"
         try:
             res = requests.get(url, headers=HEADERS, timeout=10).json()
-        except Exception:
+        except Exception as e:
+            print("API ERROR 2:", e)
             res = []
         if isinstance(res, list):
             for g in res:
@@ -49,7 +51,7 @@ def index():
         game_name = request.form.get("game", "")
         ram = int(request.form.get("ram", 0))
         specs = load_specs()
-        req = specs.get(game_name)
+        req = specs.get(game_name.lower().strip())
 
         if req:
             if ram >= req["ram"]:
