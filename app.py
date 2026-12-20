@@ -55,7 +55,7 @@ def index():
     games = []
     result = None
     selected_game = None
-    game_image = ""
+    game_video = ""
 
     url = f"https://api.rawg.io/api/games?key={API_KEY}&platforms=4&page_size=20"
     if q:
@@ -84,12 +84,17 @@ def index():
         result = score_pc(cpu, gpu, ram)
 
         try:
-            img_url = f"https://api.rawg.io/api/games?key={API_KEY}&search={game_name}&page_size=1"
-            img_res = requests.get(img_url, timeout=10).json()
-            if img_res.get("results"):
-                game_image = img_res["results"][0].get("background_image", "")
-        except Exception:
-            game_image = ""
+            search_url = f"https://api.rawg.io/api/games?key={API_KEY}&search={game_name}&page_size=1"
+            search_res = requests.get(search_url, timeout=10).json()
+            if search_res.get("results"):
+                slug = search_res["results"][0].get("slug")
+                detail_url = f"https://api.rawg.io/api/games/{slug}?key={API_KEY}"
+                detail_res = requests.get(detail_url, timeout=10).json()
+                movies = detail_res.get("movies", [])
+                if movies:
+                    game_video = movies[0].get("clip", "")
+        except Exception as e:
+            print("VIDEO ERROR:", e)
 
     return render_template(
         "index.html",
@@ -97,7 +102,7 @@ def index():
         query=q,
         result=result,
         selected_game=selected_game,
-        game_image=game_image
+        game_video=game_video
     )
 
 if __name__ == "__main__":
