@@ -1,20 +1,61 @@
 from flask import Flask, render_template, request
-import requests, json, os
+import requests
 
 app = Flask(__name__)
 API_KEY = "f02a7da04d6044b481bf8f2dd3cf8c7d"
 
-def load_specs():
-    if os.path.exists("specs.json"):
-        with open("specs.json") as f:
-            return json.load(f)
-    return {}
+def score_pc(cpu, gpu, ram):
+    cpu_low = cpu.lower()
+    gpu_low = gpu.lower()
+    score = 0
+
+    if any(x in cpu_low for x in ["i9", "ryzen 9", "i7", "ryzen 7"]):
+        score += 3
+    elif any(x in cpu_low for x in ["i5", "ryzen 5"]):
+        score += 2
+    elif any(x in cpu_low for x in ["i3", "ryzen 3", "celeron", "pentium", "athlon"]):
+        score += 1
+
+    if any(x in gpu_low for x in ["rtx", "rx 6", "rx 7", "gtx 1660", "gtx 1070"]):
+        score += 3
+    elif any(x in gpu_low for x in ["gtx 1050", "gtx 1650", "rx 580", "rx 550"]):
+        score += 2
+    elif any(x in gpu_low for x in ["intel hd", "uhd", "integrated", "gt 710", "gt 1030"]):
+        score += 1
+
+    if ram >= 16:
+        score += 3
+    elif ram >= 8:
+        score += 2
+    elif ram >= 4:
+        score += 1
+
+    if score >= 8:
+        return {
+            "verdict": "✅ CAN RUN SMOOTHLY",
+            "settings": "High Settings — 60+ FPS",
+            "preview_text": "Smooth gameplay expected on High settings."
+        }
+    elif score >= 5:
+        return {
+            "verdict": "⚠️ PLAYABLE",
+            "settings": "Medium / Low Settings — 30–45 FPS",
+            "preview_text": "Playable gameplay on Medium/Low settings."
+        }
+    else:
+        return {
+            "verdict": "❌ HARD TO RUN",
+            "settings": "Very Low / 720p — low FPS",
+            "preview_text": "May struggle on this low-spec PC."
+        }
 
 @app.route("/", methods=["GET", "POST"])
 def index():
     q = request.args.get("q", "").strip()
     games = []
-    spec_result = None
+    result = None
+    selected_game = None
+    game_image = ""
 
     url = f"https://api.rawg.io/api/games?key={API_KEY}&platforms=4&page_size=20"
     if q:
@@ -27,30 +68,37 @@ def index():
                 games.append({
                     "name": g.get("name", "Unknown"),
                     "image": g.get("background_image", ""),
-                    "price": f"⭐ {g.get('rating', 'N/A')}",
-                    "deal_url": f"https://rawg.io/games/{g.get('slug', '')}"
+                    "rating": g.get("rating", "N/A"),
+                    "url": f"https://rawg.io/games/{g.get('slug', '')}"
                 })
     except Exception as e:
         print("RAWG ERROR:", e)
 
     if request.method == "POST":
-        game_name = request.form.get("game", "")
+        game_name = request.form.get("game", "").strip()
+        cpu = request.form.get("cpu", "").strip()
+        gpu = request.form.get("gpu", "").strip()
         ram = int(request.form.get("ram", 0))
-        specs = load_specs()
-        req = specs.get(game_name.lower().strip())
 
-        if req:
-            if ram >= req["ram"]:
-                spec_result = f"✅ Can run {game_name} ({req['cpu']} + {req['gpu']})"
-            else:
-                spec_result = f"❌ Needs at least {req['ram']}GB RAM"
-        else:
-            if ram >= 4:
-                spec_result = f"✅ Likely runs {game_name} on low settings"
-            else:
-                spec_result = f"⚠️ Low spec PC. Check minimum requirements for {game_name}"
+        selected_game = game_name
+        result = score_pc(cpu, gpu, ram)
 
-    return render_template("index.html", games=games, query=q, spec_result=spec_result)
+        try:
+            img_url = f"https://api.rawg.io/api/games?key={API_KEY}&search={game_name}&page_size=1"
+            img_res = requests.get(img_url, timeout=10).json()
+            if img_res.get("results"):
+                game_image = img_res["results"][0].get("background_image", "")
+        except Exception:
+            game_image = ""
+
+    return render_template(
+        "index.html",
+        games=games,
+        query=q,
+        result=result,
+        selected_game=selected_game,
+        game_image=game_image
+    )
 
 if __name__ == "__main__":
     app.run(debug=True)
