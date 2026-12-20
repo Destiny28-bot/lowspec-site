@@ -4,38 +4,220 @@
   <title>LowSpec Game Vault</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <style>
-    body { background: #0f0f14; color: #eee; font-family: sans-serif; padding: 20px; }
-    form { margin-bottom: 20px; display: flex; gap: 8px; }
-    input, select { padding: 10px; flex: 1; border-radius: 6px; border: none; }
-    button { padding: 10px 16px; border-radius: 6px; border: none; background: #e50914; color: #fff; cursor: pointer; }
-    .checker { background: #1a1a24; padding: 16px; border-radius: 10px; margin-bottom: 20px; display: grid; gap: 10px; }
-    .checker h2 { margin: 0 0 8px; font-size: 16px; }
-    .result { background: #22222e; padding: 12px; border-radius: 8px; margin-bottom: 16px; font-weight: bold; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 16px; }
-    .card { background: #1a1a24; border-radius: 10px; overflow: hidden; display: flex; flex-direction: column; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: system-ui, sans-serif;
+      background: #0f0f14;
+      color: #eee;
+    }
+    h1 { margin: 0 0 18px; font-size: 28px; color: #fff; }
+
+    /* Preview box (top) */
+    .preview-box {
+      background: #1a1a24;
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 18px;
+      border: 1px solid #2c2c3c;
+    }
+    .preview-box h2 {
+      margin: 0 0 10px;
+      font-size: 15px;
+      color: #ff4d5a;
+    }
+    .preview-box img {
+      width: 100%;
+      max-height: 220px;
+      object-fit: cover;
+      border-radius: 8px;
+      margin-bottom: 12px;
+    }
+    .preview-placeholder {
+      padding: 45px 10px;
+      text-align: center;
+      color: #cfcfdc;
+      font-weight: 700;
+      font-size: 16px;
+    }
+
+    /* Numbered steps */
+    .step-box {
+      background: #1a1a24;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 12px;
+      border: 1px solid #2c2c3c;
+    }
+    .step-box h3 {
+      margin: 0 0 6px;
+      font-size: 13px;
+      color: #b8b8c8;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+    }
+    .step-box small {
+      display: block;
+      color: #aaa;
+      margin-bottom: 6px;
+      font-size: 12px;
+    }
+    .step-box input, .step-box select {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #2c2c3c;
+      background: #11111a;
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .check-btn {
+      width: 100%;
+      padding: 15px;
+      border-radius: 10px;
+      border: none;
+      background: #e50914;
+      color: #fff;
+      font-weight: 800;
+      font-size: 15px;
+      letter-spacing: 0.8px;
+      cursor: pointer;
+      margin-bottom: 18px;
+    }
+    .check-btn:hover { background: #ff1e29; }
+
+    .result-box {
+      background: #1a1a24;
+      border-left: 5px solid #4ade80;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 14px;
+    }
+    .tutorial {
+      background: #1a1a24;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 20px;
+      font-size: 14px;
+      color: #cfcfdc;
+      border: 1px solid #2c2c3c;
+    }
+
+    .search-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .search-row input {
+      flex: 1;
+      padding: 10px;
+      border-radius: 6px;
+      border: none;
+      background: #fff;
+      color: #000;
+    }
+    .search-row button {
+      padding: 10px 16px;
+      border-radius: 6px;
+      border: none;
+      background: #e50914;
+      color: #fff;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+    }
+    .card {
+      background: #1a1a24;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
     .card img { width: 100%; height: 130px; object-fit: cover; }
-    .card h3 { font-size: 15px; margin: 10px; }
+    .card h3 { font-size: 15px; margin: 10px; color: #fff; }
     .card p { font-size: 14px; color: #4ade80; margin: 0 10px 10px; font-weight: bold; }
-    .btn { display: block; text-align: center; background: #e50914; color: #fff; padding: 10px; text-decoration: none; font-size: 13px; margin-top: auto; }
+    .btn {
+      display: block;
+      text-align: center;
+      background: #e50914;
+      color: #fff;
+      padding: 10px;
+      text-decoration: none;
+      font-size: 13px;
+      margin-top: auto;
+      font-weight: 600;
+    }
   </style>
 </head>
 <body>
   <h1>🎮 LowSpec Game Vault</h1>
 
-  <div class="checker">
-    <h2>LowSpec PC Checker</h2>
-    <form method="POST" style="flex-direction: column; display: grid;">
-      <input name="game" placeholder="Game name (e.g. RagTag)" required>
-      <input name="ram" type="number" placeholder="Your RAM in GB (e.g. 4)" required>
-      <button type="submit">Check My PC</button>
-    </form>
+  <!-- Gameplay preview box at top like reference -->
+  <div class="preview-box">
+    <h2>Pick a game</h2>
+    {% if result %}
+      {% if game_image %}
+      <img src="{{ game_image }}" alt="">
+      {% endif %}
+      <div class="result-box" style="margin-bottom:10px;">
+        <strong>{{ selected_game }} — {{ result.verdict }}</strong><br>
+        Recommended: <strong>{{ result.settings }}</strong><br>
+        {{ result.preview_text }}
+      </div>
+      <div class="tutorial" style="margin-bottom:0;">
+        📥 <strong>How to Download:</strong> Search <em>{{ selected_game }}</em> below → click <em>Get / Download</em> → follow the official game page to download on PC.
+      </div>
+    {% else %}
+      <div class="preview-placeholder">Gameplay preview appears here.</div>
+    {% endif %}
   </div>
 
-  {% if spec_result %}
-  <div class="result">{{ spec_result }}</div>
-  {% endif %}
+  <!-- 1 game + 2 CPU + 3 GPU + 4 RAM + button -->
+  <form method="POST">
+    <div class="step-box">
+      <h3>1 · Search a game</h3>
+      <small>Search a game</small>
+      <input name="game" placeholder="Start typing..." required>
+    </div>
 
-  <form method="GET">
+    <div class="step-box">
+      <h3>2 · CPU</h3>
+      <small>Search your CPU</small>
+      <input name="cpu" placeholder="Start typing..." required>
+    </div>
+
+    <div class="step-box">
+      <h3>3 · GPU</h3>
+      <small>Search your GPU</small>
+      <input name="gpu" placeholder="Start typing..." required>
+    </div>
+
+    <div class="step-box">
+      <h3>4 · RAM</h3>
+      <small>How much RAM?</small>
+      <select name="ram" required>
+        <option value="">Select RAM...</option>
+        <option value="2">2 GB</option>
+        <option value="4">4 GB</option>
+        <option value="8">8 GB</option>
+        <option value="16">16 GB</option>
+        <option value="32">32 GB</option>
+      </select>
+    </div>
+
+    <button class="check-btn" type="submit">CHECK PERFORMANCE</button>
+  </form>
+
+  <!-- Search games to download -->
+  <form class="search-row" method="GET">
     <input name="q" value="{{ query }}" placeholder="Search PC games...">
     <button type="submit">Search</button>
   </form>
@@ -45,8 +227,8 @@
     <div class="card">
       <img src="{{ g.image }}" alt="">
       <h3>{{ g.name }}</h3>
-      <p>{{ g.price }}</p>
-      <a class="btn" href="{{ g.deal_url }}" target="_blank">Get / Download</a>
+      <p>⭐ {{ g.rating }}</p>
+      <a class="btn" href="{{ g.url }}" target="_blank">Get / Download</a>
     </div>
     {% endfor %}
   </div>
