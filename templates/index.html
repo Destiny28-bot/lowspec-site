@@ -14,7 +14,6 @@
     }
     h1 { margin: 0 0 18px; font-size: 28px; color: #fff; }
 
-    /* Preview box (top) */
     .preview-box {
       background: #1a1a24;
       border-radius: 10px;
@@ -27,12 +26,14 @@
       font-size: 15px;
       color: #ff4d5a;
     }
-    .preview-box img {
+    .preview-box video {
       width: 100%;
-      max-height: 220px;
+      max-height: 260px;
       object-fit: cover;
       border-radius: 8px;
       margin-bottom: 12px;
+      background: #000;
+      display: block;
     }
     .preview-placeholder {
       padding: 45px 10px;
@@ -42,7 +43,6 @@
       font-size: 16px;
     }
 
-    /* Numbered steps */
     .step-box {
       background: #1a1a24;
       padding: 14px 16px;
@@ -160,12 +160,11 @@
 <body>
   <h1>🎮 LowSpec Game Vault</h1>
 
-  <!-- Gameplay preview box at top like reference -->
   <div class="preview-box">
     <h2>Pick a game</h2>
     {% if result %}
-      {% if game_image %}
-      <img src="{{ game_image }}" alt="">
+      {% if game_video %}
+      <video src="{{ game_video }}" controls autoplay muted loop playsinline></video>
       {% endif %}
       <div class="result-box" style="margin-bottom:10px;">
         <strong>{{ selected_game }} — {{ result.verdict }}</strong><br>
@@ -180,7 +179,6 @@
     {% endif %}
   </div>
 
-  <!-- 1 game + 2 CPU + 3 GPU + 4 RAM + button -->
   <form method="POST">
     <div class="step-box">
       <h3>1 · Search a game</h3>
@@ -216,7 +214,6 @@
     <button class="check-btn" type="submit">CHECK PERFORMANCE</button>
   </form>
 
-  <!-- Search games to download -->
   <form class="search-row" method="GET">
     <input name="q" value="{{ query }}" placeholder="Search PC games...">
     <button type="submit">Search</button>
