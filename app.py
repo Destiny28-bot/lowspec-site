@@ -1,8 +1,9 @@
 from flask import Flask, render_template, request
-import requests
+import requests, re
 
 app = Flask(__name__)
 API_KEY = "f02a7da04d6044b481bf8f2dd3cf8c7d"
+HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
 
 def score_pc(cpu, gpu, ram):
     cpu_low = cpu.lower()
@@ -49,13 +50,26 @@ def score_pc(cpu, gpu, ram):
             "preview_text": "May struggle on this low-spec PC."
         }
 
+def get_youtube_id(game, cpu, ram):
+    query = f"{game} {cpu} {ram}gb ram gameplay"
+    url = f"https://www.youtube.com/results?search_query={requests.utils.quote(query)}"
+    try:
+        html = requests.get(url, headers=HEADERS, timeout=10).text
+        match = re.search(r'watch\?v=([a-zA-Z0-9_-]{11})', html)
+        if match:
+            return match.group(1)
+    except Exception as e:
+        print("YT ERROR:", e)
+    return None
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     q = request.args.get("q", "").strip()
     games = []
     result = None
     selected_game = None
-    game_video = ""
+    youtube_id = None
+    yt_search_link = ""
 
     url = f"https://api.rawg.io/api/games?key={API_KEY}&platforms=4&page_size=20"
     if q:
@@ -83,18 +97,9 @@ def index():
         selected_game = game_name
         result = score_pc(cpu, gpu, ram)
 
-        try:
-            search_url = f"https://api.rawg.io/api/games?key={API_KEY}&search={game_name}&page_size=1"
-            search_res = requests.get(search_url, timeout=10).json()
-            if search_res.get("results"):
-                slug = search_res["results"][0].get("slug")
-                detail_url = f"https://api.rawg.io/api/games/{slug}?key={API_KEY}"
-                detail_res = requests.get(detail_url, timeout=10).json()
-                movies = detail_res.get("movies", [])
-                if movies:
-                    game_video = movies[0].get("clip", "")
-        except Exception as e:
-            print("VIDEO ERROR:", e)
+        query_text = f"{game_name} {cpu} {ram}gb ram gameplay"
+        yt_search_link = f"https://www.youtube.com/results?search_query={requests.utils.quote(query_text)}"
+        youtube_id = get_youtube_id(game_name, cpu, ram)
 
     return render_template(
         "index.html",
@@ -102,7 +107,8 @@ def index():
         query=q,
         result=result,
         selected_game=selected_game,
-        game_video=game_video
+        youtube_id=youtube_id,
+        yt_search_link=yt_search_link
     )
 
 if __name__ == "__main__":
