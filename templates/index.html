@@ -26,15 +26,6 @@
       font-size: 15px;
       color: #ff4d5a;
     }
-    .preview-box video {
-      width: 100%;
-      max-height: 260px;
-      object-fit: cover;
-      border-radius: 8px;
-      margin-bottom: 12px;
-      background: #000;
-      display: block;
-    }
     .preview-placeholder {
       padding: 45px 10px;
       text-align: center;
@@ -89,7 +80,7 @@
     .check-btn:hover { background: #ff1e29; }
 
     .result-box {
-      background: #1a1a24;
+      background: #11111a;
       border-left: 5px solid #4ade80;
       padding: 14px 16px;
       border-radius: 10px;
@@ -97,10 +88,10 @@
       font-size: 14px;
     }
     .tutorial {
-      background: #1a1a24;
+      background: #11111a;
       padding: 14px 16px;
       border-radius: 10px;
-      margin-bottom: 20px;
+      margin-bottom: 14px;
       font-size: 14px;
       color: #cfcfdc;
       border: 1px solid #2c2c3c;
@@ -163,14 +154,29 @@
   <div class="preview-box">
     <h2>Pick a game</h2>
     {% if result %}
-      {% if game_video %}
-      <video src="{{ game_video }}" controls autoplay muted loop playsinline></video>
+      {% if youtube_id %}
+      <iframe width="100%" height="230"
+        src="https://www.youtube.com/embed/{{ youtube_id }}"
+        title="Gameplay preview"
+        frameborder="0"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen
+        style="border-radius:8px; margin-bottom:12px;">
+      </iframe>
+      {% elif yt_search_link %}
+      <div style="margin-bottom:10px;">
+        <a href="{{ yt_search_link }}" target="_blank" style="color:#4ade80; font-weight:bold;">
+          ▶ Watch Gameplay on YouTube
+        </a>
+      </div>
       {% endif %}
-      <div class="result-box" style="margin-bottom:10px;">
+
+      <div class="result-box">
         <strong>{{ selected_game }} — {{ result.verdict }}</strong><br>
         Recommended: <strong>{{ result.settings }}</strong><br>
         {{ result.preview_text }}
       </div>
+
       <div class="tutorial" style="margin-bottom:0;">
         📥 <strong>How to Download:</strong> Search <em>{{ selected_game }}</em> below → click <em>Get / Download</em> → follow the official game page to download on PC.
       </div>
