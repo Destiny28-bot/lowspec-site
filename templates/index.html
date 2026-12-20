@@ -80,7 +80,7 @@
     .check-btn:hover { background: #ff1e29; }
 
     .result-box {
-      background: #11111a;
+      background: #1a1a24;
       border-left: 5px solid #4ade80;
       padding: 14px 16px;
       border-radius: 10px;
@@ -88,10 +88,10 @@
       font-size: 14px;
     }
     .tutorial {
-      background: #11111a;
+      background: #1a1a24;
       padding: 14px 16px;
       border-radius: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 20px;
       font-size: 14px;
       color: #cfcfdc;
       border: 1px solid #2c2c3c;
@@ -171,7 +171,7 @@
       </div>
       {% endif %}
 
-      <div class="result-box">
+      <div class="result-box" style="margin-bottom:10px;">
         <strong>{{ selected_game }} — {{ result.verdict }}</strong><br>
         Recommended: <strong>{{ result.settings }}</strong><br>
         {{ result.preview_text }}
@@ -195,13 +195,23 @@
     <div class="step-box">
       <h3>2 · CPU</h3>
       <small>Search your CPU</small>
-      <input name="cpu" placeholder="Start typing..." required>
+      <input name="cpu" list="cpu-list" placeholder="Start typing..." required>
+      <datalist id="cpu-list">
+        {% for c in cpus %}
+        <option value="{{ c }}"></option>
+        {% endfor %}
+      </datalist>
     </div>
 
     <div class="step-box">
       <h3>3 · GPU</h3>
       <small>Search your GPU</small>
-      <input name="gpu" placeholder="Start typing..." required>
+      <input name="gpu" list="gpu-list" placeholder="Start typing..." required>
+      <datalist id="gpu-list">
+        {% for g in gpus %}
+        <option value="{{ g }}"></option>
+        {% endfor %}
+      </datalist>
     </div>
 
     <div class="step-box">
