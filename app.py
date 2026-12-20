@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request
-import requests, re
+import requests, re, json, os
 
 app = Flask(__name__)
 API_KEY = "f02a7da04d6044b481bf8f2dd3cf8c7d"
@@ -19,7 +19,13 @@ GPU_LIST = [
     "RTX 2060", "RTX 3060", "RTX 4070", "RX 550", "RX 580", "RX 6600"
 ]
 
-def score_pc(cpu, gpu, ram):
+def load_specs():
+    if os.path.exists("specs.json"):
+        with open("specs.json") as f:
+            return json.load(f)
+    return {}
+
+def score_pc(game_name, cpu, gpu, ram):
     cpu_low = cpu.lower()
     gpu_low = gpu.lower()
     score = 0
@@ -44,6 +50,30 @@ def score_pc(cpu, gpu, ram):
         score += 2
     elif ram >= 4:
         score += 1
+
+    specs = load_specs()
+    game_key = game_name.lower().strip()
+    req = specs.get(game_key)
+
+    if req:
+        if ram < req["ram"]:
+            return {
+                "verdict": "❌ HARD TO RUN",
+                "settings": f"Needs at least {req['ram']}GB RAM — Very Low / 720p",
+                "preview_text": f"{game_name} requires {req['ram']}GB RAM minimum."
+            }
+        if req["tier"] == "high" and score < 8:
+            return {
+                "verdict": "❌ HARD TO RUN",
+                "settings": "Very Low / 720p — low FPS",
+                "preview_text": f"{game_name} is heavy for this PC."
+            }
+        if req["tier"] == "mid" and score < 5:
+            return {
+                "verdict": "⚠️ PLAYABLE",
+                "settings": "Low Settings — 25–35 FPS",
+                "preview_text": f"{game_name} is playable on Low settings."
+            }
 
     if score >= 8:
         return {
@@ -109,7 +139,7 @@ def index():
         ram = int(request.form.get("ram", 0))
 
         selected_game = game_name
-        result = score_pc(cpu, gpu, ram)
+        result = score_pc(game_name, cpu, gpu, ram)
 
         query_text = f"{game_name} {cpu} {ram}gb ram gameplay"
         yt_search_link = f"https://www.youtube.com/results?search_query={requests.utils.quote(query_text)}"
