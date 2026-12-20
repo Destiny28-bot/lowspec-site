@@ -2,7 +2,7 @@ from flask import Flask, render_template, request
 import requests, json, os
 
 app = Flask(__name__)
-HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+API_KEY = "f02a7da04d6044b481bf8f2dd3cf8c7d"
 
 def load_specs():
     if os.path.exists("specs.json"):
@@ -16,36 +16,22 @@ def index():
     games = []
     spec_result = None
 
+    url = f"https://api.rawg.io/api/games?key={API_KEY}&platforms=4&page_size=20"
     if q:
-        url = f"https://www.cheapshark.com/api/1.0/games?title={q}&limit=20"
-        try:
-            res = requests.get(url, headers=HEADERS, timeout=10).json()
-        except Exception as e:
-            print("API ERROR 1:", e)
-            res = []
-        if isinstance(res, list):
-            for g in res:
+        url += f"&search={q}"
+
+    try:
+        res = requests.get(url, timeout=10).json()
+        if isinstance(res, dict) and "results" in res:
+            for g in res["results"]:
                 games.append({
-                    "name": g.get("external", "Unknown"),
-                    "image": g.get("thumb", ""),
-                    "price": f"${g.get('cheapest', 'N/A')}",
-                    "deal_url": f"https://www.cheapshark.com/redirect?dealID={g.get('cheapestDealID', '')}"
+                    "name": g.get("name", "Unknown"),
+                    "image": g.get("background_image", ""),
+                    "price": f"⭐ {g.get('rating', 'N/A')}",
+                    "deal_url": f"https://rawg.io/games/{g.get('slug', '')}"
                 })
-    else:
-        url = "https://www.cheapshark.com/api/1.0/deals?storeID=1&upperPrice=15&pageSize=20"
-        try:
-            res = requests.get(url, headers=HEADERS, timeout=10).json()
-        except Exception as e:
-            print("API ERROR 2:", e)
-            res = []
-        if isinstance(res, list):
-            for g in res:
-                games.append({
-                    "name": g.get("title", "Unknown"),
-                    "image": g.get("thumb", ""),
-                    "price": f"${g.get('salePrice', 'N/A')}",
-                    "deal_url": f"https://www.cheapshark.com/redirect?dealID={g.get('dealID', '')}"
-                })
+    except Exception as e:
+        print("RAWG ERROR:", e)
 
     if request.method == "POST":
         game_name = request.form.get("game", "")
