@@ -5,6 +5,20 @@ app = Flask(__name__)
 API_KEY = "f02a7da04d6044b481bf8f2dd3cf8c7d"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
 
+CPU_LIST = [
+    "Intel Core i3-2100", "Intel Core i3-10100", "Intel Core i5-2500K",
+    "Intel Core i5-10400", "Intel Core i7-4770", "Intel Core i7-12700K",
+    "Intel Core i9-13900K", "AMD Ryzen 3 3200G", "AMD Ryzen 5 3600",
+    "AMD Ryzen 5 5600X", "AMD Ryzen 7 5800X", "AMD Ryzen 9 5950X",
+    "Intel Celeron", "Intel Pentium", "AMD Athlon"
+]
+
+GPU_LIST = [
+    "Intel HD Graphics 4000", "Intel UHD 620", "GT 1030", "GTX 750 Ti",
+    "GTX 1050", "GTX 1050 Ti", "GTX 1650", "GTX 1660 Super",
+    "RTX 2060", "RTX 3060", "RTX 4070", "RX 550", "RX 580", "RX 6600"
+]
+
 def score_pc(cpu, gpu, ram):
     cpu_low = cpu.lower()
     gpu_low = gpu.lower()
@@ -108,7 +122,9 @@ def index():
         result=result,
         selected_game=selected_game,
         youtube_id=youtube_id,
-        yt_search_link=yt_search_link
+        yt_search_link=yt_search_link,
+        cpus=CPU_LIST,
+        gpus=GPU_LIST
     )
 
 if __name__ == "__main__":
