@@ -146,6 +146,16 @@
       margin-top: auto;
       font-weight: 600;
     }
+
+    @media (max-width: 600px) {
+      body { padding: 12px; }
+      h1 { font-size: 22px; }
+      .step-box { padding: 12px; }
+      .preview-box { padding: 12px; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+      .card img { height: 100px; }
+      iframe { height: 190px !important; }
+    }
   </style>
 </head>
 <body>
