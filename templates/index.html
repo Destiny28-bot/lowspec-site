@@ -199,7 +199,12 @@
     <div class="step-box">
       <h3>1 · Search a game</h3>
       <small>Search a game</small>
-      <input name="game" placeholder="Start typing..." required>
+      <input name="game" list="game-list" placeholder="Start typing..." required>
+      <datalist id="game-list">
+        {% for g in game_list %}
+        <option value="{{ g }}"></option>
+        {% endfor %}
+      </datalist>
     </div>
 
     <div class="step-box">
