@@ -19,6 +19,16 @@ GPU_LIST = [
     "RTX 2060", "RTX 3060", "RTX 4070", "RX 550", "RX 580", "RX 6600"
 ]
 
+GAME_LIST = [
+    "GTA V", "GTA San Andreas", "GTA Vice City", "Minecraft", "Roblox",
+    "Valorant", "Fortnite", "PUBG", "Counter-Strike 2", "CS:GO",
+    "The Witcher 3", "Cyberpunk 2077", "Red Dead Redemption 2",
+    "EA Sports FC 24", "FIFA 23", "eFootball 2024", "PES 2017",
+    "Among Us", "Fall Guys", "Rocket League", "League of Legends",
+    "Dota 2", "Portal 2", "Left 4 Dead 2", "Resident Evil 4",
+    "God of War", "Free Fire", "Forza Horizon 5", "Elden Ring"
+]
+
 def load_specs():
     if os.path.exists("specs.json"):
         with open("specs.json") as f:
@@ -52,8 +62,7 @@ def score_pc(game_name, cpu, gpu, ram):
         score += 1
 
     specs = load_specs()
-    game_key = game_name.lower().strip()
-    req = specs.get(game_key)
+    req = specs.get(game_name.lower().strip())
 
     if req:
         if ram < req["ram"]:
@@ -154,7 +163,8 @@ def index():
         youtube_id=youtube_id,
         yt_search_link=yt_search_link,
         cpus=CPU_LIST,
-        gpus=GPU_LIST
+        gpus=GPU_LIST,
+        game_list=GAME_LIST
     )
 
 if __name__ == "__main__":
