@@ -288,7 +288,7 @@
 
     <div class="step-box">
       <h3>2 · CPU</h3>
-      <small>Search your CPU</small>
+      <small>Search your CPU (auto-fill is approximate)</small>
       <input id="cpu-input" name="cpu" list="cpu-list" value="{{ cpu_value }}" placeholder="Start typing..." required>
       <datalist id="cpu-list">
         {% for c in cpus %}
@@ -361,9 +361,10 @@
       else if (ua.includes("iPhone") || ua.includes("iPad")) os = "iOS";
       else if (ua.includes("Linux")) os = "Linux";
 
-      let cpuGuess = "Intel Core i5-10400";
-      if (cores <= 2) cpuGuess = "Intel Core i3-2100";
-      else if (cores <= 4) cpuGuess = "Intel Core i5-2500K";
+      // Smarter laptop vs desktop guess
+      let cpuGuess = "Intel Core i5-7300U";
+      if (cores <= 2) cpuGuess = "Intel Celeron";
+      else if (cores <= 4) cpuGuess = "Intel Core i5-7300U"; // common 2c/4t laptop
       else if (cores <= 8) cpuGuess = "Intel Core i7-4770";
       else cpuGuess = "Intel Core i7-12700K";
 
@@ -388,6 +389,7 @@
             else if (r.includes("rx 5")) gpuGuess = "RX 580";
             else if (r.includes("vega")) gpuGuess = "AMD Radeon Vega 8";
             else if (r.includes("iris")) gpuGuess = "Intel Iris Xe";
+            else if (r.includes("hd graphics 620")) gpuGuess = "Intel HD Graphics 620";
             else if (r.includes("hd graphics 520")) gpuGuess = "Intel HD Graphics 520";
             else if (r.includes("uhd")) gpuGuess = "Intel UHD 620";
             else if (r.includes("intel")) gpuGuess = "Intel HD Graphics 4000";
@@ -405,7 +407,7 @@
 
       const info = document.getElementById("detected-info");
       info.style.display = "block";
-      info.innerHTML = `Detected: <strong>${os}</strong> · ${cores} CPU cores · Screen ${screenRes} · Est. RAM ${mem >= 8 ? "8+ GB" : mem + " GB"} · GPU: ${rawRenderer || "hidden"}.<br>⚠️ Adjust manually if needed.`;
+      info.innerHTML = `Detected: <strong>${os}</strong> · ${cores} CPU threads · Screen ${screenRes} · Est. RAM ${mem >= 8 ? "8+ GB" : mem + " GB"} · GPU: ${rawRenderer || "hidden"}.<br>⚠️ Browsers can't read exact CPU model—adjust manually if needed.`;
     }
 
     function manualFillPC() {
