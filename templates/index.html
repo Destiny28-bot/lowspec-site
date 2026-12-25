@@ -64,6 +64,24 @@
       font-size: 14px;
     }
 
+    .autofill-row {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .autofill-btn, .manual-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #2c2c3c;
+      background: #1a1a24;
+      color: #fff;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .autofill-btn { background: #2563eb; border-color: #2563eb; }
+
     .check-btn {
       width: 100%;
       padding: 15px;
@@ -87,6 +105,15 @@
       margin-bottom: 14px;
       font-size: 14px;
     }
+    .roast-box {
+      background: #221518;
+      border-left: 5px solid #ff4d5a;
+      padding: 14px 16px;
+      border-radius: 10px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      color: #ffd6da;
+    }
     .tutorial {
       background: #1a1a24;
       padding: 14px 16px;
@@ -96,6 +123,26 @@
       color: #cfcfdc;
       border: 1px solid #2c2c3c;
     }
+
+    .store-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .store-btn {
+      display: block;
+      text-align: center;
+      padding: 10px;
+      border-radius: 8px;
+      background: #1f2937;
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 600;
+      border: 1px solid #374151;
+    }
+    .store-btn:hover { background: #374151; }
 
     .search-row {
       display: flex;
@@ -187,19 +234,38 @@
         {{ result.preview_text }}
       </div>
 
-      <div class="tutorial" style="margin-bottom:0;">
-        📥 <strong>How to Download:</strong> Search <em>{{ selected_game }}</em> below → click <em>Get / Download</em> → follow the official game page to download on PC.
+      {% if roast %}
+      <div class="roast-box" style="margin-bottom:10px;">
+        🔥 <strong>Roast My PC:</strong> {{ roast }}
+      </div>
+      {% endif %}
+
+      <div class="tutorial" style="margin-bottom:10px;">
+        📥 <strong>How to Download:</strong> Pick a store below or search the game at the bottom → click <em>Get / Download</em>.
+      </div>
+
+      <div class="store-grid">
+        {% for s in store_links %}
+        <a class="store-btn" href="{{ s.url }}" target="_blank" onclick="trackStore('{{ s.name }}', '{{ selected_game }}')">
+          {{ s.name }}
+        </a>
+        {% endfor %}
       </div>
     {% else %}
       <div class="preview-placeholder">Gameplay preview appears here.</div>
     {% endif %}
   </div>
 
+  <div class="autofill-row">
+    <button type="button" class="autofill-btn" onclick="autoFillPC()">⚡ Auto-Fill My PC</button>
+    <button type="button" class="manual-btn" onclick="manualFillPC()">✍️ Manual Fill</button>
+  </div>
+
   <form method="POST">
     <div class="step-box">
       <h3>1 · Search a game</h3>
       <small>Search a game</small>
-      <input name="game" list="game-list" placeholder="Start typing..." required>
+      <input name="game" list="game-list" value="{{ game_value }}" placeholder="Start typing..." required>
       <datalist id="game-list">
         {% for g in game_list %}
         <option value="{{ g }}"></option>
@@ -210,7 +276,7 @@
     <div class="step-box">
       <h3>2 · CPU</h3>
       <small>Search your CPU</small>
-      <input name="cpu" list="cpu-list" placeholder="Start typing..." required>
+      <input id="cpu-input" name="cpu" list="cpu-list" value="{{ cpu_value }}" placeholder="Start typing..." required>
       <datalist id="cpu-list">
         {% for c in cpus %}
         <option value="{{ c }}"></option>
@@ -221,7 +287,7 @@
     <div class="step-box">
       <h3>3 · GPU</h3>
       <small>Search your GPU</small>
-      <input name="gpu" list="gpu-list" placeholder="Start typing..." required>
+      <input id="gpu-input" name="gpu" list="gpu-list" value="{{ gpu_value }}" placeholder="Start typing..." required>
       <datalist id="gpu-list">
         {% for g in gpus %}
         <option value="{{ g }}"></option>
@@ -232,13 +298,13 @@
     <div class="step-box">
       <h3>4 · RAM</h3>
       <small>How much RAM?</small>
-      <select name="ram" required>
+      <select id="ram-select" name="ram" required>
         <option value="">Select RAM...</option>
-        <option value="2">2 GB</option>
-        <option value="4">4 GB</option>
-        <option value="8">8 GB</option>
-        <option value="16">16 GB</option>
-        <option value="32">32 GB</option>
+        <option value="2" {% if ram_value == '2' %}selected{% endif %}>2 GB</option>
+        <option value="4" {% if ram_value == '4' %}selected{% endif %}>4 GB</option>
+        <option value="8" {% if ram_value == '8' %}selected{% endif %}>8 GB</option>
+        <option value="16" {% if ram_value == '16' %}selected{% endif %}>16 GB</option>
+        <option value="32" {% if ram_value == '32' %}selected{% endif %}>32 GB</option>
       </select>
     </div>
 
@@ -260,5 +326,62 @@
     </div>
     {% endfor %}
   </div>
+
+  <script>
+    function trackStore(store, game) {
+      fetch('/track', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify({store: store, game: game})
+      });
+    }
+
+    function autoFillPC() {
+      // CPU cores -> rough CPU guess
+      const cores = navigator.hardwareConcurrency || 4;
+      let cpuGuess = "Intel Core i5-10400";
+      if (cores <= 2) cpuGuess = "Intel Core i3-2100";
+      else if (cores <= 4) cpuGuess = "Intel Core i5-2500K";
+      else if (cores <= 8) cpuGuess = "Intel Core i7-4770";
+      else cpuGuess = "Intel Core i7-12700K";
+
+      // Device memory (GB) - Chrome/Edge supported
+      const mem = navigator.deviceMemory || 8;
+      let ramGuess = String(mem);
+
+      // GPU via WebGL
+      let gpuGuess = "Intel HD Graphics 4000";
+      try {
+        const canvas = document.createElement("canvas");
+        const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
+        if (gl) {
+          const ext = gl.getExtension("WEBGL_debug_renderer_info");
+          if (ext) {
+            const renderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL).toLowerCase();
+            if (renderer.includes("rtx")) gpuGuess = "RTX 3060";
+            else if (renderer.includes("gtx")) gpuGuess = "GTX 1650";
+            else if (renderer.includes("rx")) gpuGuess = "RX 580";
+            else if (renderer.includes("uhd")) gpuGuess = "Intel UHD 620";
+            else gpuGuess = "Intel HD Graphics 4000";
+          }
+        }
+      } catch (e) {}
+
+      document.getElementById("cpu-input").value = cpuGuess;
+      document.getElementById("gpu-input").value = gpuGuess;
+      const ramSel = document.getElementById("ram-select");
+      if (["2","4","8","16","32"].includes(ramGuess)) {
+        ramSel.value = ramGuess;
+      } else {
+        ramSel.value = "8";
+      }
+    }
+
+    function manualFillPC() {
+      document.getElementById("cpu-input").value = "";
+      document.getElementById("gpu-input").value = "";
+      document.getElementById("ram-select").value = "";
+    }
+  </script>
 </body>
 </html>
