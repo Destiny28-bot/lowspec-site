@@ -125,22 +125,6 @@
       font-size: 14px;
       color: #ffd6da;
     }
-    .voice-row {
-      display: flex;
-      gap: 8px;
-      margin-top: 10px;
-    }
-    .voice-btn {
-      padding: 6px 12px;
-      border-radius: 6px;
-      border: none;
-      background: #3b3b52;
-      color: #fff;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .voice-btn:hover { background: #52526e; }
-
     .tutorial {
       background: #1a1a24;
       padding: 14px 16px;
@@ -262,12 +246,8 @@
       </div>
 
       {% if roast %}
-      <div class="roast-box" data-roast="{{ roast }}" style="margin-bottom:10px;">
+      <div class="roast-box" data-roast="{{ roast }}" data-verdict="{{ result.verdict }}" style="margin-bottom:10px;">
         🔥 {{ roast }}
-        <div class="voice-row">
-          <button type="button" class="voice-btn" data-voice="female" data-roast="{{ roast }}">👩 Female Voice</button>
-          <button type="button" class="voice-btn" data-voice="male" data-roast="{{ roast }}">👨 Male Voice</button>
-        </div>
       </div>
       {% endif %}
 
@@ -362,10 +342,7 @@
 
   <script>
     let voices = [];
-
-    function loadVoices() {
-      voices = window.speechSynthesis.getVoices();
-    }
+    function loadVoices() { voices = window.speechSynthesis.getVoices(); }
     window.speechSynthesis.onvoiceschanged = loadVoices;
     loadVoices();
 
@@ -377,38 +354,42 @@
       });
     }
 
-    function speakRoast(text, gender = 'female') {
+    function speakRoast(text, verdict) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'en-US';
 
-      if (gender === 'female') {
-        utter.pitch = 1.35;
-        utter.rate = 1.15;
+      // Bot picks voice vibe automatically based on how bad the PC is
+      if (verdict.includes("HARD TO RUN")) {
+        // savage female roast
+        utter.pitch = 1.45;
+        utter.rate = 1.2;
         const v = voices.find(v => /zira|aria|female|samantha|victoria/i.test(v.name));
         if (v) utter.voice = v;
+      } else if (verdict.includes("PLAYABLE")) {
+        // sarcastic male
+        utter.pitch = 0.9;
+        utter.rate = 1.1;
+        const v = voices.find(v => /david|mark|male|alex|george/i.test(v.name));
+        if (v) utter.voice = v;
       } else {
-        utter.pitch = 0.75;
-        utter.rate = 1.05;
-        const v = voices.find(v => /david|mark|male|alex|daniel|george/i.test(v.name));
+        // friendly smooth voice for good PCs
+        utter.pitch = 1.05;
+        utter.rate = 1.0;
+        const v = voices.find(v => /aria|zira|female|samantha/i.test(v.name));
         if (v) utter.voice = v;
       }
 
       window.speechSynthesis.speak(utter);
     }
 
-    document.querySelectorAll('.voice-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        speakRoast(btn.dataset.roast, btn.dataset.voice);
-      });
-    });
-
     window.addEventListener('load', () => {
       const roastEl = document.querySelector('.roast-box');
       if (roastEl) {
         const text = roastEl.getAttribute('data-roast');
-        if (text) speakRoast(text, 'female');
+        const verdict = roastEl.getAttribute('data-verdict') || '';
+        if (text) speakRoast(text, verdict);
       }
     });
 
@@ -440,7 +421,6 @@
           if (ext) {
             rawRenderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
             const r = rawRenderer.toLowerCase();
-
             if (r.includes("rtx 40")) gpuGuess = "RTX 4070";
             else if (r.includes("rtx 30")) gpuGuess = "RTX 3060";
             else if (r.includes("rtx 20")) gpuGuess = "RTX 2060";
@@ -485,4 +465,4 @@
     }
   </script>
 </body>
-</html>s
+</html>
