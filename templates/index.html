@@ -125,16 +125,6 @@
       font-size: 14px;
       color: #ffd6da;
     }
-    .speak-btn {
-      margin-left: 10px;
-      padding: 6px 10px;
-      border-radius: 6px;
-      border: none;
-      background: #ff4d5a;
-      color: #fff;
-      font-size: 12px;
-      cursor: pointer;
-    }
     .tutorial {
       background: #1a1a24;
       padding: 14px 16px;
@@ -256,9 +246,8 @@
       </div>
 
       {% if roast %}
-      <div class="roast-box" style="margin-bottom:10px;">
-        🔥 <strong>Roast My PC:</strong> {{ roast }}
-        <button type="button" class="speak-btn" data-roast="{{ roast }}">🔊 Speak</button>
+      <div class="roast-box" data-roast="{{ roast }}" style="margin-bottom:10px;">
+        🔥 {{ roast }}
       </div>
       {% endif %}
 
@@ -365,18 +354,18 @@
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'en-US';
-        utter.rate = 1;
-        utter.pitch = 1;
+        utter.rate = 1.05;
+        utter.pitch = 1.05;
         window.speechSynthesis.speak(utter);
-      } else {
-        alert("Your browser does not support speech synthesis.");
       }
     }
 
-    document.querySelectorAll('.speak-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        speakRoast(btn.dataset.roast);
-      });
+    window.addEventListener('load', () => {
+      const roastEl = document.querySelector('.roast-box');
+      if (roastEl) {
+        const text = roastEl.getAttribute('data-roast');
+        if (text) speakRoast(text);
+      }
     });
 
     function autoFillPC() {
