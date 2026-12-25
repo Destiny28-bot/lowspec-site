@@ -147,29 +147,29 @@ def roast_pc(cpu, gpu, ram, verdict):
 
     if "CAN RUN SMOOTHLY" in verdict:
         return random.choice([
-            "Okay flex lord, your PC can actually run this. Go touch grass before the frames get too smooth.",
-            "Look at you with real hardware. Don't let it overheat celebrating.",
+            "Okay rich boy, your PC can run it. Go touch grass before the frames get too smooth.",
+            "Look at you flexing real hardware. Don't let it overheat celebrating.",
             "Solid rig. You get a pass today—no roast for the rich.",
-            "Your PC said easy. Must be nice having money."
+            "Your PC said easy. Must be nice having money for once."
         ])
 
     if "PLAYABLE" in verdict:
         return random.choice([
             "Congrats, it runs! Just don't breathe near the keyboard while it loads.",
-            "Playable, if you enjoy 30 FPS and praying it doesn't crash.",
-            "It'll run—on low settings and high anxiety.",
-            "You can play it, but turn the graphics down before your laptop starts a fan concert."
+            "Playable, if you enjoy 30 FPS and praying to the gaming gods it doesn't crash.",
+            "It'll run—on low settings and high anxiety. Lower everything and accept your fate.",
+            "You can play it, but turn graphics down before your laptop starts a jet engine concert."
         ])
 
     if ram <= 2:
-        return "2GB RAM? Your PC is running on hopes and prayers."
+        return "Two gigabytes of RAM? Bro your PC is running on hopes and prayers. Throw it in the bin."
     if ram <= 4:
-        return "4GB RAM? Opening one tab is a whole workout for this thing."
+        return "Four gigs of RAM? Opening Chrome alone is cardio for this thing. Stop embarrassing yourself."
     if any(x in cpu.lower() for x in ["celeron", "pentium", "athlon"]):
-        return "That CPU belongs in a museum, not a gaming setup."
+        return "That CPU is so old it belongs in a museum, not a gaming setup. Stop playing yourself."
     if any(x in gpu.lower() for x in ["intel hd", "uhd", "integrated"]):
-        return "Integrated graphics? Bro, this game is going to turn your laptop into a toaster."
-    return "This PC is about to cough smoke trying to run that game. Upgrade or suffer."
+        return "Integrated graphics? Bro this game is going to turn your laptop into a toaster and cook your dinner."
+    return "This PC is going to cough smoke trying to run that game. Upgrade or suffer in silence."
 
 def get_youtube_id(game, cpu, ram):
     query = f"{game} {cpu} {ram}gb ram gameplay"
