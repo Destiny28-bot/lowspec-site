@@ -146,29 +146,62 @@ def roast_pc(cpu, gpu, ram, verdict):
     ram = int(ram)
 
     if "CAN RUN SMOOTHLY" in verdict:
-        return random.choice([
+        lines = [
             "Okay rich boy, your PC can run it. Go touch grass before the frames get too smooth.",
             "Look at you flexing real hardware. Don't let it overheat celebrating.",
             "Solid rig. You get a pass today—no roast for the rich.",
-            "Your PC said easy. Must be nice having money for once."
-        ])
+            "Your PC said easy. Must be nice having money for once.",
+            "Damn, it actually runs smooth. Did you steal this from NASA?",
+            "High settings 60 FPS? Bro is playing on easy mode while we suffer.",
+            "Your computer just whispered I got this. Respect.",
+            "Clean build, smooth frames—don't let it get to your head.",
+            "You could roast this PC, but it would probably run the roast at 144 FPS.",
+            "Congrats, your wallet hurt for a reason. Enjoy the smoothness."
+        ]
+        return random.choice(lines)
 
     if "PLAYABLE" in verdict:
-        return random.choice([
+        lines = [
             "Congrats, it runs! Just don't breathe near the keyboard while it loads.",
             "Playable, if you enjoy 30 FPS and praying to the gaming gods it doesn't crash.",
             "It'll run—on low settings and high anxiety. Lower everything and accept your fate.",
-            "You can play it, but turn graphics down before your laptop starts a jet engine concert."
-        ])
+            "You can play it, but turn graphics down before your laptop starts a jet engine concert.",
+            "Technically playable. Turn off shadows and pray to the FPS gods.",
+            "Medium settings? More like medium hopes and low expectations.",
+            "It runs, but your fan is about to file for overtime."
+        ]
+        return random.choice(lines)
 
     if ram <= 2:
-        return "Two gigabytes of RAM? Bro your PC is running on hopes and prayers. Throw it in the bin."
+        lines = [
+            "Two gigabytes of RAM? Bro your PC is running on hopes and prayers. Throw it in the bin.",
+            "2GB RAM? Even your toaster is stronger than this thing.",
+            "2GB RAM? Your computer has to choose between running the game and running Windows."
+        ]
+        return random.choice(lines)
+
     if ram <= 4:
-        return "Four gigs of RAM? Opening Chrome alone is cardio for this thing. Stop embarrassing yourself."
+        lines = [
+            "Four gigs of RAM? Opening Chrome alone is cardio for this thing. Stop embarrassing yourself.",
+            "4GB RAM? You can either open the game or your browser, not both.",
+            "4GB RAM in 2026? That's not a gaming PC, that's a PowerPoint machine."
+        ]
+        return random.choice(lines)
+
     if any(x in cpu.lower() for x in ["celeron", "pentium", "athlon"]):
-        return "That CPU is so old it belongs in a museum, not a gaming setup. Stop playing yourself."
+        return random.choice([
+            "That CPU is so old it belongs in a museum, not a gaming setup. Stop playing yourself.",
+            "That CPU has no right being near modern games. It's going to explode.",
+            "Your CPU is fighting for its life just reading the game title."
+        ])
+
     if any(x in gpu.lower() for x in ["intel hd", "uhd", "integrated"]):
-        return "Integrated graphics? Bro this game is going to turn your laptop into a toaster and cook your dinner."
+        return random.choice([
+            "Integrated graphics? Bro this game is going to turn your laptop into a toaster and cook your dinner.",
+            "Integrated GPU? You're about to get 12 FPS and a side of burnt thighs.",
+            "That integrated graphics chip is going to melt trying to render the main menu."
+        ])
+
     return "This PC is going to cough smoke trying to run that game. Upgrade or suffer in silence."
 
 def get_youtube_id(game, cpu, ram):
