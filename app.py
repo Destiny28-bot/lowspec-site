@@ -1,4 +1,4 @@
-from flask import Flask, render_template, request, redirect, jsonify
+from flask import Flask, render_template, request, jsonify
 import requests, re, json, os, sqlite3
 
 app = Flask(__name__)
@@ -14,9 +14,10 @@ CPU_LIST = [
 ]
 
 GPU_LIST = [
-    "Intel HD Graphics 4000", "Intel UHD 620", "GT 1030", "GTX 750 Ti",
-    "GTX 1050", "GTX 1050 Ti", "GTX 1650", "GTX 1660 Super",
-    "RTX 2060", "RTX 3060", "RTX 4070", "RX 550", "RX 580", "RX 6600"
+    "Intel HD Graphics 4000", "Intel HD Graphics 520", "Intel UHD 620",
+    "Intel Iris Xe", "GT 1030", "GTX 750 Ti", "GTX 1050", "GTX 1050 Ti",
+    "GTX 1650", "GTX 1660 Super", "RTX 2060", "RTX 3060", "RTX 4070",
+    "RX 550", "RX 580", "RX 6600", "AMD Radeon Vega 8", "Apple M1", "Apple M2"
 ]
 
 GAME_LIST = [
