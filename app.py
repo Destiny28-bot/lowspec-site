@@ -1,5 +1,5 @@
-from flask import Flask, render_template, request
-import requests, re, json, os
+from flask import Flask, render_template, request, redirect, jsonify
+import requests, re, json, os, sqlite3
 
 app = Flask(__name__)
 API_KEY = "f02a7da04d6044b481bf8f2dd3cf8c7d"
@@ -28,6 +28,29 @@ GAME_LIST = [
     "Dota 2", "Portal 2", "Left 4 Dead 2", "Resident Evil 4",
     "God of War", "Free Fire", "Forza Horizon 5", "Elden Ring"
 ]
+
+STORES = [
+    ("Steam", "https://store.steampowered.com/search/?term="),
+    ("Epic Games", "https://store.epicgames.com/en-US/browse?q="),
+    ("GOG", "https://www.gog.com/en/games?query="),
+    ("Humble", "https://www.humblebundle.com/store/search?search="),
+    ("Fanatical", "https://www.fanatical.com/en/search?search=")
+]
+
+def init_db():
+    conn = sqlite3.connect("clicks.db")
+    conn.execute("CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, kind TEXT, detail TEXT, ts DATETIME DEFAULT CURRENT_TIMESTAMP)")
+    conn.commit()
+    conn.close()
+
+def log_event(kind, detail):
+    try:
+        conn = sqlite3.connect("clicks.db")
+        conn.execute("INSERT INTO events (kind, detail) VALUES (?, ?)", (kind, detail))
+        conn.commit()
+        conn.close()
+    except Exception as e:
+        print("DB ERROR:", e)
 
 def load_specs():
     if os.path.exists("specs.json"):
@@ -103,6 +126,20 @@ def score_pc(game_name, cpu, gpu, ram):
             "preview_text": "May struggle on this low-spec PC."
         }
 
+def roast_pc(cpu, gpu, ram):
+    roasts = []
+    if ram <= 4:
+        roasts.append(f"{ram}GB RAM? Windows 10 alone might crash trying to open Chrome.")
+    if "celeron" in cpu.lower() or "pentium" in cpu.lower() or "athlon" in cpu.lower():
+        roasts.append(f"An {cpu} in 2026? That CPU belongs in a museum, not a motherboard.")
+    if "intel hd" in gpu.lower() or "integrated" in gpu.lower() or "uhd" in gpu.lower():
+        roasts.append(f"{gpu}? That graphics chip struggles to render the desktop wallpaper.")
+    if ram <= 2:
+        roasts.append("2GB RAM? Even your calculator is laughing at you.")
+    if not roasts:
+        roasts.append("You actually have decent specs—go buy a game instead of getting roasted.")
+    return " ".join(roasts)
+
 def get_youtube_id(game, cpu, ram):
     query = f"{game} {cpu} {ram}gb ram gameplay"
     url = f"https://www.youtube.com/results?search_query={requests.utils.quote(query)}"
@@ -117,12 +154,21 @@ def get_youtube_id(game, cpu, ram):
 
 @app.route("/", methods=["GET", "POST"])
 def index():
+    init_db()
+    log_event("view", "homepage")
+
     q = request.args.get("q", "").strip()
     games = []
     result = None
     selected_game = None
     youtube_id = None
     yt_search_link = ""
+    roast = None
+    store_links = []
+    game_name_input = ""
+    cpu_input = ""
+    gpu_input = ""
+    ram_input = ""
 
     url = f"https://api.rawg.io/api/games?key={API_KEY}&platforms=4&page_size=20"
     if q:
@@ -142,17 +188,25 @@ def index():
         print("RAWG ERROR:", e)
 
     if request.method == "POST":
-        game_name = request.form.get("game", "").strip()
-        cpu = request.form.get("cpu", "").strip()
-        gpu = request.form.get("gpu", "").strip()
-        ram = int(request.form.get("ram", 0))
+        game_name_input = request.form.get("game", "").strip()
+        cpu_input = request.form.get("cpu", "").strip()
+        gpu_input = request.form.get("gpu", "").strip()
+        ram_input = request.form.get("ram", "0")
+        ram = int(ram_input) if ram_input else 0
 
-        selected_game = game_name
-        result = score_pc(game_name, cpu, gpu, ram)
+        selected_game = game_name_input
+        result = score_pc(game_name_input, cpu_input, gpu_input, ram)
+        roast = roast_pc(cpu_input, gpu_input, ram)
 
-        query_text = f"{game_name} {cpu} {ram}gb ram gameplay"
+        query_text = f"{game_name_input} {cpu_input} {ram}gb ram gameplay"
         yt_search_link = f"https://www.youtube.com/results?search_query={requests.utils.quote(query_text)}"
-        youtube_id = get_youtube_id(game_name, cpu, ram)
+        youtube_id = get_youtube_id(game_name_input, cpu_input, ram)
+
+        store_links = [
+            {"name": name, "url": base + requests.utils.quote(game_name_input)}
+            for name, base in STORES
+        ]
+        log_event("check", game_name_input)
 
     return render_template(
         "index.html",
@@ -164,8 +218,33 @@ def index():
         yt_search_link=yt_search_link,
         cpus=CPU_LIST,
         gpus=GPU_LIST,
-        game_list=GAME_LIST
+        game_list=GAME_LIST,
+        roast=roast,
+        store_links=store_links,
+        game_value=game_name_input,
+        cpu_value=cpu_input,
+        gpu_value=gpu_input,
+        ram_value=ram_input
     )
 
+@app.route("/track", methods=["POST"])
+def track():
+    data = request.get_json(silent=True) or {}
+    store = data.get("store", "unknown")
+    game = data.get("game", "unknown")
+    log_event("store_click", f"{store}:{game}")
+    return jsonify({"ok": True})
+
+@app.route("/stats")
+def stats():
+    init_db()
+    conn = sqlite3.connect("clicks.db")
+    views = conn.execute("SELECT COUNT(*) FROM events WHERE kind='view'").fetchone()[0]
+    checks = conn.execute("SELECT COUNT(*) FROM events WHERE kind='check'").fetchone()[0]
+    clicks = conn.execute("SELECT COUNT(*) FROM events WHERE kind='store_click'").fetchone()[0]
+    conn.close()
+    return jsonify({"views": views, "checks": checks, "store_clicks": clicks})
+
 if __name__ == "__main__":
+    init_db()
     app.run(debug=True)
