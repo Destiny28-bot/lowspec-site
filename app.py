@@ -6,18 +6,48 @@ API_KEY = "f02a7da04d6044b481bf8f2dd3cf8c7d"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
 
 CPU_LIST = [
-    "Intel Core i3-2100", "Intel Core i3-10100", "Intel Core i5-2500K",
-    "Intel Core i5-10400", "Intel Core i7-4770", "Intel Core i7-12700K",
-    "Intel Core i9-13900K", "AMD Ryzen 3 3200G", "AMD Ryzen 5 3600",
-    "AMD Ryzen 5 5600X", "AMD Ryzen 7 5800X", "AMD Ryzen 9 5950X",
-    "Intel Celeron", "Intel Pentium", "AMD Athlon"
+    # Older / low-end
+    "Intel Celeron", "Intel Pentium", "AMD Athlon",
+    # 2nd-4th gen Intel desktop/laptop
+    "Intel Core i3-2100", "Intel Core i5-2500K", "Intel Core i7-2600",
+    "Intel Core i3-3220", "Intel Core i5-3470", "Intel Core i7-3770",
+    "Intel Core i3-4130", "Intel Core i5-4460", "Intel Core i7-4770",
+    # 5th-7th gen laptop U-series (Latitude 7280 etc)
+    "Intel Core i5-5300U", "Intel Core i7-5500U",
+    "Intel Core i5-6300U", "Intel Core i7-6600U",
+    "Intel Core i5-7300U", "Intel Core i7-7600U",
+    # 8th-10th gen desktop/laptop
+    "Intel Core i3-8100", "Intel Core i5-8400", "Intel Core i7-8700",
+    "Intel Core i3-10100", "Intel Core i5-10400", "Intel Core i7-10700",
+    # 11th-13th gen
+    "Intel Core i5-11400", "Intel Core i7-11700",
+    "Intel Core i5-12400", "Intel Core i7-12700K", "Intel Core i9-13900K",
+    # AMD Ryzen
+    "AMD Ryzen 3 2200G", "AMD Ryzen 3 3200G",
+    "AMD Ryzen 5 2600", "AMD Ryzen 5 3600", "AMD Ryzen 5 5600X",
+    "AMD Ryzen 7 3700X", "AMD Ryzen 7 5800X",
+    "AMD Ryzen 9 5950X",
+    # Apple
+    "Apple M1", "Apple M2"
 ]
 
 GPU_LIST = [
-    "Intel HD Graphics 4000", "Intel HD Graphics 520", "Intel UHD 620",
-    "Intel Iris Xe", "GT 1030", "GTX 750 Ti", "GTX 1050", "GTX 1050 Ti",
-    "GTX 1650", "GTX 1660 Super", "RTX 2060", "RTX 3060", "RTX 4070",
-    "RX 550", "RX 580", "RX 6600", "AMD Radeon Vega 8", "Apple M1", "Apple M2"
+    # Integrated Intel
+    "Intel HD Graphics 3000", "Intel HD Graphics 4000",
+    "Intel HD Graphics 520", "Intel HD Graphics 620",
+    "Intel UHD 620", "Intel Iris Xe",
+    # Integrated AMD
+    "AMD Radeon Vega 3", "AMD Radeon Vega 8", "AMD Radeon 660M",
+    # Entry Nvidia
+    "GT 710", "GT 1030", "GTX 750 Ti", "GTX 950", "GTX 1050", "GTX 1050 Ti",
+    # Mid Nvidia
+    "GTX 1060", "GTX 1650", "GTX 1660 Super", "RTX 2060",
+    # High Nvidia
+    "RTX 3060", "RTX 3070", "RTX 4070",
+    # AMD
+    "RX 550", "RX 570", "RX 580", "RX 6600",
+    # Apple
+    "Apple M1", "Apple M2"
 ]
 
 GAME_LIST = [
@@ -64,18 +94,18 @@ def score_pc(game_name, cpu, gpu, ram):
     gpu_low = gpu.lower()
     score = 0
 
-    if any(x in cpu_low for x in ["i9", "ryzen 9", "i7", "ryzen 7"]):
+    if any(x in cpu_low for x in ["i9", "ryzen 9", "i7", "ryzen 7", "m2"]):
         score += 3
-    elif any(x in cpu_low for x in ["i5", "ryzen 5"]):
+    elif any(x in cpu_low for x in ["i5", "ryzen 5", "m1"]):
         score += 2
     elif any(x in cpu_low for x in ["i3", "ryzen 3", "celeron", "pentium", "athlon"]):
         score += 1
 
-    if any(x in gpu_low for x in ["rtx", "rx 6", "rx 7", "gtx 1660", "gtx 1070"]):
+    if any(x in gpu_low for x in ["rtx", "rx 6", "rx 7", "gtx 1660", "gtx 1070", "gtx 1060"]):
         score += 3
-    elif any(x in gpu_low for x in ["gtx 1050", "gtx 1650", "rx 580", "rx 550"]):
+    elif any(x in gpu_low for x in ["gtx 1050", "gtx 1650", "rx 580", "rx 570", "rx 550", "hd graphics 620", "iris"]):
         score += 2
-    elif any(x in gpu_low for x in ["intel hd", "uhd", "integrated", "gt 710", "gt 1030"]):
+    elif any(x in gpu_low for x in ["intel hd", "uhd", "vega", "integrated", "gt 710", "gt 1030"]):
         score += 1
 
     if ram >= 16:
@@ -130,13 +160,13 @@ def score_pc(game_name, cpu, gpu, ram):
 def roast_pc(cpu, gpu, ram):
     roasts = []
     if ram <= 4:
-        roasts.append(f"{ram}GB RAM? Windows 10 alone might crash trying to open Chrome.")
+        roasts.append(f"{ram}GB RAM? Windows alone might crash opening Chrome.")
     if "celeron" in cpu.lower() or "pentium" in cpu.lower() or "athlon" in cpu.lower():
-        roasts.append(f"An {cpu} in 2026? That CPU belongs in a museum, not a motherboard.")
+        roasts.append(f"An {cpu} in 2026? That CPU belongs in a museum.")
     if "intel hd" in gpu.lower() or "integrated" in gpu.lower() or "uhd" in gpu.lower():
-        roasts.append(f"{gpu}? That graphics chip struggles to render the desktop wallpaper.")
+        roasts.append(f"{gpu}? That graphics chip struggles to render the wallpaper.")
     if ram <= 2:
-        roasts.append("2GB RAM? Even your calculator is laughing at you.")
+        roasts.append("2GB RAM? Even your calculator is laughing.")
     if not roasts:
         roasts.append("You actually have decent specs—go buy a game instead of getting roasted.")
     return " ".join(roasts)
