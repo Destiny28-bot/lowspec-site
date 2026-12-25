@@ -361,12 +361,11 @@
       else if (ua.includes("iPhone") || ua.includes("iPad")) os = "iOS";
       else if (ua.includes("Linux")) os = "Linux";
 
-      // Don't guess a fake i5/i7; show thread count and let user pick exact CPU
       let cpuHint = "";
-      if (cores <= 2) cpuHint = "2-Thread CPU (Select exact model)";
-      else if (cores <= 4) cpuHint = "4-Thread CPU (Select exact model)";
-      else if (cores <= 8) cpuHint = "8-Thread CPU (Select exact model)";
-      else cpuHint = "High-Core CPU (Select exact model)";
+      if (cores <= 2) cpuHint = "2-Thread CPU — select exact model";
+      else if (cores <= 4) cpuHint = "4-Thread CPU — select exact model";
+      else if (cores <= 8) cpuHint = "8-Thread CPU — select exact model";
+      else cpuHint = "High-Core CPU — select exact model";
 
       let gpuGuess = "Intel HD Graphics 4000";
       let rawRenderer = "";
@@ -399,7 +398,10 @@
         }
       } catch (e) {}
 
-      document.getElementById("cpu-input").value = cpuHint;
+      const cpuInput = document.getElementById("cpu-input");
+      cpuInput.value = "";
+      cpuInput.placeholder = cpuHint;
+
       document.getElementById("gpu-input").value = gpuGuess;
 
       const ramSel = document.getElementById("ram-select");
@@ -407,11 +409,13 @@
 
       const info = document.getElementById("detected-info");
       info.style.display = "block";
-      info.innerHTML = `Detected: <strong>${os}</strong> · ${cores} threads · Screen ${screenRes} · Est. RAM ${mem >= 8 ? "8+ GB" : mem + " GB"} · GPU: ${rawRenderer || "hidden"}.<br>⚠️ Browsers hide exact CPU model—pick your exact CPU from the dropdown.`;
+      info.innerHTML = `Detected: <strong>${os}</strong> · ${cores} threads · Screen ${screenRes} · Est. RAM ${mem >= 8 ? "8+ GB" : mem + " GB"} · GPU: ${rawRenderer || "hidden"}.<br>⚠️ Browsers hide exact CPU model—click CPU box and pick exact model.`;
     }
 
     function manualFillPC() {
-      document.getElementById("cpu-input").value = "";
+      const cpuInput = document.getElementById("cpu-input");
+      cpuInput.value = "";
+      cpuInput.placeholder = "Start typing...";
       document.getElementById("gpu-input").value = "";
       document.getElementById("ram-select").value = "";
       document.getElementById("detected-info").style.display = "none";
