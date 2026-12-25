@@ -67,7 +67,7 @@
     .autofill-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
     .autofill-btn, .manual-btn {
       flex: 1;
@@ -81,6 +81,17 @@
       cursor: pointer;
     }
     .autofill-btn { background: #2563eb; border-color: #2563eb; }
+
+    .detected-info {
+      font-size: 12px;
+      color: #9aa7bd;
+      margin-bottom: 14px;
+      background: #141420;
+      padding: 8px 12px;
+      border-radius: 8px;
+      border: 1px solid #24243a;
+      display: none;
+    }
 
     .check-btn {
       width: 100%;
@@ -257,9 +268,11 @@
   </div>
 
   <div class="autofill-row">
-    <button type="button" class="autofill-btn" onclick="autoFillPC()">⚡ Auto-Fill My PC</button>
+    <button type="button" class="autofill-btn" onclick="autoFillPC()">⚡ Auto-Fill My PC (approx)</button>
     <button type="button" class="manual-btn" onclick="manualFillPC()">✍️ Manual Fill</button>
   </div>
+
+  <div id="detected-info" class="detected-info"></div>
 
   <form method="POST">
     <div class="step-box">
@@ -337,50 +350,62 @@
     }
 
     function autoFillPC() {
-      // CPU cores -> rough CPU guess
       const cores = navigator.hardwareConcurrency || 4;
+      const mem = navigator.deviceMemory || 8;
+      const platform = navigator.userAgentData?.platform || navigator.platform || "Unknown";
+      const screenRes = `${window.screen.width}x${window.screen.height}`;
+      const ua = navigator.userAgent;
+      let os = "Unknown OS";
+      if (ua.includes("Windows")) os = "Windows";
+      else if (ua.includes("Mac")) os = "macOS";
+      else if (ua.includes("Android")) os = "Android";
+      else if (ua.includes("iPhone") || ua.includes("iPad")) os = "iOS";
+      else if (ua.includes("Linux")) os = "Linux";
+
       let cpuGuess = "Intel Core i5-10400";
       if (cores <= 2) cpuGuess = "Intel Core i3-2100";
       else if (cores <= 4) cpuGuess = "Intel Core i5-2500K";
       else if (cores <= 8) cpuGuess = "Intel Core i7-4770";
       else cpuGuess = "Intel Core i7-12700K";
 
-      // Device memory (GB) - Chrome/Edge supported
-      const mem = navigator.deviceMemory || 8;
-      let ramGuess = String(mem);
-
-      // GPU via WebGL
       let gpuGuess = "Intel HD Graphics 4000";
+      let rawRenderer = "";
       try {
         const canvas = document.createElement("canvas");
         const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
         if (gl) {
           const ext = gl.getExtension("WEBGL_debug_renderer_info");
           if (ext) {
-            const renderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL).toLowerCase();
-            if (renderer.includes("rtx")) gpuGuess = "RTX 3060";
-            else if (renderer.includes("gtx")) gpuGuess = "GTX 1650";
-            else if (renderer.includes("rx")) gpuGuess = "RX 580";
-            else if (renderer.includes("uhd")) gpuGuess = "Intel UHD 620";
-            else gpuGuess = "Intel HD Graphics 4000";
+            rawRenderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL).toLowerCase();
+            if (rawRenderer.includes("rtx 40")) gpuGuess = "RTX 4070";
+            else if (rawRenderer.includes("rtx 30")) gpuGuess = "RTX 3060";
+            else if (rawRenderer.includes("rtx 20")) gpuGuess = "RTX 2060";
+            else if (rawRenderer.includes("gtx 16")) gpuGuess = "GTX 1650";
+            else if (rawRenderer.includes("gtx 10")) gpuGuess = "GTX 1050";
+            else if (rawRenderer.includes("rx 6")) gpuGuess = "RX 6600";
+            else if (rawRenderer.includes("rx 5")) gpuGuess = "RX 580";
+            else if (rawRenderer.includes("uhd")) gpuGuess = "Intel UHD 620";
+            else if (rawRenderer.includes("intel")) gpuGuess = "Intel HD Graphics 4000";
           }
         }
       } catch (e) {}
 
       document.getElementById("cpu-input").value = cpuGuess;
       document.getElementById("gpu-input").value = gpuGuess;
+
       const ramSel = document.getElementById("ram-select");
-      if (["2","4","8","16","32"].includes(ramGuess)) {
-        ramSel.value = ramGuess;
-      } else {
-        ramSel.value = "8";
-      }
+      ramSel.value = ["2","4","8"].includes(String(mem)) ? String(mem) : "8";
+
+      const info = document.getElementById("detected-info");
+      info.style.display = "block";
+      info.innerHTML = `Detected: <strong>${os}</strong> · ${cores} CPU cores · Screen ${screenRes} · Est. RAM ${mem >= 8 ? "8+ GB" : mem + " GB"} · GPU hint: ${rawRenderer || "hidden by browser"}. <br>⚠️ Browsers cap RAM/GPU reading for privacy—adjust manually if needed.`;
     }
 
     function manualFillPC() {
       document.getElementById("cpu-input").value = "";
       document.getElementById("gpu-input").value = "";
       document.getElementById("ram-select").value = "";
+      document.getElementById("detected-info").style.display = "none";
     }
   </script>
 </body>
