@@ -124,6 +124,7 @@
       margin-bottom: 14px;
       font-size: 14px;
       color: #ffd6da;
+      cursor: pointer;
     }
     .tutorial {
       background: #1a1a24;
@@ -343,8 +344,10 @@
   <script>
     let voices = [];
     function loadVoices() { voices = window.speechSynthesis.getVoices(); }
-    window.speechSynthesis.onvoiceschanged = loadVoices;
-    loadVoices();
+    if ('speechSynthesis' in window) {
+      window.speechSynthesis.onvoiceschanged = loadVoices;
+      loadVoices();
+    }
 
     function trackStore(store, game) {
       fetch('/track', {
@@ -354,42 +357,59 @@
       });
     }
 
+    function pickVoice(gender) {
+      if (!voices.length) loadVoices();
+      const vlist = voices.length ? voices : window.speechSynthesis.getVoices();
+
+      const femaleRx = /zira|aria|jenny|michelle|samantha|victoria|female|google us english/i;
+      const maleRx = /david|mark|guy|alex|daniel|george|male|google uk english male/i;
+
+      const f = vlist.find(v => femaleRx.test(v.name));
+      const m = vlist.find(v => maleRx.test(v.name));
+
+      if (gender === 'female') return f || vlist.find(v => /en/i.test(v.lang)) || vlist[0] || null;
+      return m || vlist.find(v => /en/i.test(v.lang)) || vlist[0] || null;
+    }
+
     function speakRoast(text, verdict) {
       if (!('speechSynthesis' in window)) return;
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'en-US';
 
-      // Bot picks voice vibe automatically based on how bad the PC is
       if (verdict.includes("HARD TO RUN")) {
-        // savage female roast
         utter.pitch = 1.45;
         utter.rate = 1.2;
-        const v = voices.find(v => /zira|aria|female|samantha|victoria/i.test(v.name));
-        if (v) utter.voice = v;
+        utter.voice = pickVoice('female');
       } else if (verdict.includes("PLAYABLE")) {
-        // sarcastic male
         utter.pitch = 0.9;
         utter.rate = 1.1;
-        const v = voices.find(v => /david|mark|male|alex|george/i.test(v.name));
-        if (v) utter.voice = v;
+        utter.voice = pickVoice('male');
       } else {
-        // friendly smooth voice for good PCs
-        utter.pitch = 1.05;
-        utter.rate = 1.0;
-        const v = voices.find(v => /aria|zira|female|samantha/i.test(v.name));
-        if (v) utter.voice = v;
+        utter.pitch = 1.3;
+        utter.rate = 1.05;
+        utter.voice = pickVoice('female');
       }
 
       window.speechSynthesis.speak(utter);
     }
 
-    window.addEventListener('load', () => {
+    function triggerRoastSpeech() {
       const roastEl = document.querySelector('.roast-box');
       if (roastEl) {
         const text = roastEl.getAttribute('data-roast');
         const verdict = roastEl.getAttribute('data-verdict') || '';
         if (text) speakRoast(text, verdict);
+      }
+    }
+
+    window.addEventListener('load', () => {
+      loadVoices();
+      setTimeout(triggerRoastSpeech, 500);
+      const roastEl = document.querySelector('.roast-box');
+      if (roastEl) {
+        roastEl.title = 'Click to hear the roast again';
+        roastEl.addEventListener('click', triggerRoastSpeech);
       }
     });
 
