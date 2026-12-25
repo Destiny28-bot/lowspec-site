@@ -1,52 +1,37 @@
 from flask import Flask, render_template, request, jsonify
-import requests, re, json, os, sqlite3
+import requests, re, json, os, sqlite3, random
 
 app = Flask(__name__)
 API_KEY = "f02a7da04d6044b481bf8f2dd3cf8c7d"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
 
 CPU_LIST = [
-    # Older / low-end
     "Intel Celeron", "Intel Pentium", "AMD Athlon",
-    # 2nd-4th gen Intel desktop/laptop
     "Intel Core i3-2100", "Intel Core i5-2500K", "Intel Core i7-2600",
     "Intel Core i3-3220", "Intel Core i5-3470", "Intel Core i7-3770",
     "Intel Core i3-4130", "Intel Core i5-4460", "Intel Core i7-4770",
-    # 5th-7th gen laptop U-series (Latitude 7280 etc)
     "Intel Core i5-5300U", "Intel Core i7-5500U",
     "Intel Core i5-6300U", "Intel Core i7-6600U",
     "Intel Core i5-7300U", "Intel Core i7-7600U",
-    # 8th-10th gen desktop/laptop
     "Intel Core i3-8100", "Intel Core i5-8400", "Intel Core i7-8700",
     "Intel Core i3-10100", "Intel Core i5-10400", "Intel Core i7-10700",
-    # 11th-13th gen
     "Intel Core i5-11400", "Intel Core i7-11700",
     "Intel Core i5-12400", "Intel Core i7-12700K", "Intel Core i9-13900K",
-    # AMD Ryzen
     "AMD Ryzen 3 2200G", "AMD Ryzen 3 3200G",
     "AMD Ryzen 5 2600", "AMD Ryzen 5 3600", "AMD Ryzen 5 5600X",
     "AMD Ryzen 7 3700X", "AMD Ryzen 7 5800X",
-    "AMD Ryzen 9 5950X",
-    # Apple
-    "Apple M1", "Apple M2"
+    "AMD Ryzen 9 5950X", "Apple M1", "Apple M2"
 ]
 
 GPU_LIST = [
-    # Integrated Intel
     "Intel HD Graphics 3000", "Intel HD Graphics 4000",
     "Intel HD Graphics 520", "Intel HD Graphics 620",
     "Intel UHD 620", "Intel Iris Xe",
-    # Integrated AMD
     "AMD Radeon Vega 3", "AMD Radeon Vega 8", "AMD Radeon 660M",
-    # Entry Nvidia
     "GT 710", "GT 1030", "GTX 750 Ti", "GTX 950", "GTX 1050", "GTX 1050 Ti",
-    # Mid Nvidia
     "GTX 1060", "GTX 1650", "GTX 1660 Super", "RTX 2060",
-    # High Nvidia
     "RTX 3060", "RTX 3070", "RTX 4070",
-    # AMD
     "RX 550", "RX 570", "RX 580", "RX 6600",
-    # Apple
     "Apple M1", "Apple M2"
 ]
 
@@ -157,19 +142,34 @@ def score_pc(game_name, cpu, gpu, ram):
             "preview_text": "May struggle on this low-spec PC."
         }
 
-def roast_pc(cpu, gpu, ram):
-    roasts = []
-    if ram <= 4:
-        roasts.append(f"{ram}GB RAM? Windows alone might crash opening Chrome.")
-    if "celeron" in cpu.lower() or "pentium" in cpu.lower() or "athlon" in cpu.lower():
-        roasts.append(f"An {cpu} in 2026? That CPU belongs in a museum.")
-    if "intel hd" in gpu.lower() or "integrated" in gpu.lower() or "uhd" in gpu.lower():
-        roasts.append(f"{gpu}? That graphics chip struggles to render the wallpaper.")
+def roast_pc(cpu, gpu, ram, verdict):
+    ram = int(ram)
+
+    if "CAN RUN SMOOTHLY" in verdict:
+        return random.choice([
+            "Okay flex lord, your PC can actually run this. Go touch grass before the frames get too smooth.",
+            "Look at you with real hardware. Don't let it overheat celebrating.",
+            "Solid rig. You get a pass today—no roast for the rich.",
+            "Your PC said easy. Must be nice having money."
+        ])
+
+    if "PLAYABLE" in verdict:
+        return random.choice([
+            "Congrats, it runs! Just don't breathe near the keyboard while it loads.",
+            "Playable, if you enjoy 30 FPS and praying it doesn't crash.",
+            "It'll run—on low settings and high anxiety.",
+            "You can play it, but turn the graphics down before your laptop starts a fan concert."
+        ])
+
     if ram <= 2:
-        roasts.append("2GB RAM? Even your calculator is laughing.")
-    if not roasts:
-        roasts.append("You actually have decent specs—go buy a game instead of getting roasted.")
-    return " ".join(roasts)
+        return "2GB RAM? Your PC is running on hopes and prayers."
+    if ram <= 4:
+        return "4GB RAM? Opening one tab is a whole workout for this thing."
+    if any(x in cpu.lower() for x in ["celeron", "pentium", "athlon"]):
+        return "That CPU belongs in a museum, not a gaming setup."
+    if any(x in gpu.lower() for x in ["intel hd", "uhd", "integrated"]):
+        return "Integrated graphics? Bro, this game is going to turn your laptop into a toaster."
+    return "This PC is about to cough smoke trying to run that game. Upgrade or suffer."
 
 def get_youtube_id(game, cpu, ram):
     query = f"{game} {cpu} {ram}gb ram gameplay"
@@ -227,7 +227,7 @@ def index():
 
         selected_game = game_name_input
         result = score_pc(game_name_input, cpu_input, gpu_input, ram)
-        roast = roast_pc(cpu_input, gpu_input, ram)
+        roast = roast_pc(cpu_input, gpu_input, ram, result["verdict"])
 
         query_text = f"{game_name_input} {cpu_input} {ram}gb ram gameplay"
         yt_search_link = f"https://www.youtube.com/results?search_query={requests.utils.quote(query_text)}"
