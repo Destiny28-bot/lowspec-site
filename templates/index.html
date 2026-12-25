@@ -288,7 +288,7 @@
 
     <div class="step-box">
       <h3>2 · CPU</h3>
-      <small>Search your CPU (auto-fill is approximate)</small>
+      <small>Search your CPU (pick exact model)</small>
       <input id="cpu-input" name="cpu" list="cpu-list" value="{{ cpu_value }}" placeholder="Start typing..." required>
       <datalist id="cpu-list">
         {% for c in cpus %}
@@ -361,12 +361,12 @@
       else if (ua.includes("iPhone") || ua.includes("iPad")) os = "iOS";
       else if (ua.includes("Linux")) os = "Linux";
 
-      // Smarter laptop vs desktop guess
-      let cpuGuess = "Intel Core i5-7300U";
-      if (cores <= 2) cpuGuess = "Intel Celeron";
-      else if (cores <= 4) cpuGuess = "Intel Core i5-7300U"; // common 2c/4t laptop
-      else if (cores <= 8) cpuGuess = "Intel Core i7-4770";
-      else cpuGuess = "Intel Core i7-12700K";
+      // Don't guess a fake i5/i7; show thread count and let user pick exact CPU
+      let cpuHint = "";
+      if (cores <= 2) cpuHint = "2-Thread CPU (Select exact model)";
+      else if (cores <= 4) cpuHint = "4-Thread CPU (Select exact model)";
+      else if (cores <= 8) cpuHint = "8-Thread CPU (Select exact model)";
+      else cpuHint = "High-Core CPU (Select exact model)";
 
       let gpuGuess = "Intel HD Graphics 4000";
       let rawRenderer = "";
@@ -399,7 +399,7 @@
         }
       } catch (e) {}
 
-      document.getElementById("cpu-input").value = cpuGuess;
+      document.getElementById("cpu-input").value = cpuHint;
       document.getElementById("gpu-input").value = gpuGuess;
 
       const ramSel = document.getElementById("ram-select");
@@ -407,7 +407,7 @@
 
       const info = document.getElementById("detected-info");
       info.style.display = "block";
-      info.innerHTML = `Detected: <strong>${os}</strong> · ${cores} CPU threads · Screen ${screenRes} · Est. RAM ${mem >= 8 ? "8+ GB" : mem + " GB"} · GPU: ${rawRenderer || "hidden"}.<br>⚠️ Browsers can't read exact CPU model—adjust manually if needed.`;
+      info.innerHTML = `Detected: <strong>${os}</strong> · ${cores} threads · Screen ${screenRes} · Est. RAM ${mem >= 8 ? "8+ GB" : mem + " GB"} · GPU: ${rawRenderer || "hidden"}.<br>⚠️ Browsers hide exact CPU model—pick your exact CPU from the dropdown.`;
     }
 
     function manualFillPC() {
