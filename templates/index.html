@@ -352,7 +352,6 @@
     function autoFillPC() {
       const cores = navigator.hardwareConcurrency || 4;
       const mem = navigator.deviceMemory || 8;
-      const platform = navigator.userAgentData?.platform || navigator.platform || "Unknown";
       const screenRes = `${window.screen.width}x${window.screen.height}`;
       const ua = navigator.userAgent;
       let os = "Unknown OS";
@@ -376,16 +375,24 @@
         if (gl) {
           const ext = gl.getExtension("WEBGL_debug_renderer_info");
           if (ext) {
-            rawRenderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL).toLowerCase();
-            if (rawRenderer.includes("rtx 40")) gpuGuess = "RTX 4070";
-            else if (rawRenderer.includes("rtx 30")) gpuGuess = "RTX 3060";
-            else if (rawRenderer.includes("rtx 20")) gpuGuess = "RTX 2060";
-            else if (rawRenderer.includes("gtx 16")) gpuGuess = "GTX 1650";
-            else if (rawRenderer.includes("gtx 10")) gpuGuess = "GTX 1050";
-            else if (rawRenderer.includes("rx 6")) gpuGuess = "RX 6600";
-            else if (rawRenderer.includes("rx 5")) gpuGuess = "RX 580";
-            else if (rawRenderer.includes("uhd")) gpuGuess = "Intel UHD 620";
-            else if (rawRenderer.includes("intel")) gpuGuess = "Intel HD Graphics 4000";
+            rawRenderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
+            const r = rawRenderer.toLowerCase();
+
+            if (r.includes("rtx 40")) gpuGuess = "RTX 4070";
+            else if (r.includes("rtx 30")) gpuGuess = "RTX 3060";
+            else if (r.includes("rtx 20")) gpuGuess = "RTX 2060";
+            else if (r.includes("gtx 16")) gpuGuess = "GTX 1650";
+            else if (r.includes("gtx 10")) gpuGuess = "GTX 1050";
+            else if (r.includes("gtx 750")) gpuGuess = "GTX 750 Ti";
+            else if (r.includes("rx 6")) gpuGuess = "RX 6600";
+            else if (r.includes("rx 5")) gpuGuess = "RX 580";
+            else if (r.includes("vega")) gpuGuess = "AMD Radeon Vega 8";
+            else if (r.includes("iris")) gpuGuess = "Intel Iris Xe";
+            else if (r.includes("hd graphics 520")) gpuGuess = "Intel HD Graphics 520";
+            else if (r.includes("uhd")) gpuGuess = "Intel UHD 620";
+            else if (r.includes("intel")) gpuGuess = "Intel HD Graphics 4000";
+            else if (r.includes("apple m1")) gpuGuess = "Apple M1";
+            else if (r.includes("apple m2")) gpuGuess = "Apple M2";
           }
         }
       } catch (e) {}
@@ -398,7 +405,7 @@
 
       const info = document.getElementById("detected-info");
       info.style.display = "block";
-      info.innerHTML = `Detected: <strong>${os}</strong> · ${cores} CPU cores · Screen ${screenRes} · Est. RAM ${mem >= 8 ? "8+ GB" : mem + " GB"} · GPU hint: ${rawRenderer || "hidden by browser"}. <br>⚠️ Browsers cap RAM/GPU reading for privacy—adjust manually if needed.`;
+      info.innerHTML = `Detected: <strong>${os}</strong> · ${cores} CPU cores · Screen ${screenRes} · Est. RAM ${mem >= 8 ? "8+ GB" : mem + " GB"} · GPU: ${rawRenderer || "hidden"}.<br>⚠️ Adjust manually if needed.`;
     }
 
     function manualFillPC() {
