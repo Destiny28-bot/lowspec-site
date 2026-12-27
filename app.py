@@ -6,7 +6,6 @@ app = Flask(__name__)
 API_KEY = os.environ.get("RAWG_KEY", "f02a7da04d6044b481bf8f2dd3cf8c7d")
 HEADERS = {"User-Agent": "Pixelport/1.0 (low-spec game checker)"}
 
-# ---------- TTL cache ----------
 _CACHE = {}
 def cached(key, ttl, fn):
     now = time.time()
@@ -16,7 +15,6 @@ def cached(key, ttl, fn):
     _CACHE[key] = (now, val)
     return val
 
-# ---------- Lists ----------
 CPU_LIST = [
     "Intel Celeron N4020", "Intel Pentium", "AMD Athlon",
     "Intel Core i3-2100", "Intel Core i5-2500K", "Intel Core i7-2600",
@@ -100,7 +98,6 @@ STORE_ID_MAP = {
     11: ("Epic", "https://store.epicgames.com/"),
 }
 
-# ---------- DB ----------
 def init_db():
     conn = sqlite3.connect("clicks.db", timeout=10)
     conn.execute("PRAGMA journal_mode=WAL")
@@ -125,7 +122,6 @@ def load_specs():
             return json.load(f)
     return {}
 
-# ---------- Hardware scoring ----------
 def cpu_score(cpu_low):
     if any(x in cpu_low for x in ["i9", "ryzen 9", "i7", "ryzen 7", "m2"]): return 3
     if any(x in cpu_low for x in ["i5", "ryzen 5", "m1"]): return 2
@@ -245,7 +241,6 @@ def suggest_upgrade(cpu, gpu, ram, weak):
         return {"part": "CPU", "tip": "An i5-10400 / Ryzen 5 3600 used (~$60–$90) unlocks the whole library."}
     return {"part": "SSD", "tip": "Swap HDD for SSD — +15–30 FPS on load, way snappier. ~$25."}
 
-# ---------- Roast engine ----------
 def roast_pc(cpu, gpu, ram, verdict):
     ram = int(ram)
     if "SMOOTHLY" in verdict:
@@ -295,7 +290,6 @@ def roast_pc(cpu, gpu, ram, verdict):
         ])
     return "This PC is going to cough smoke trying to run that game. Upgrade or suffer in silence."
 
-# ---------- External APIs (cached) ----------
 def fetch_yt_id(game, cpu, ram):
     def _fn():
         query = f"{game} {cpu} {ram}gb ram gameplay"
@@ -406,7 +400,96 @@ def get_fitgirl_link(game_name):
         return search_url
     return cached(f"fitgirl:{game_name.lower().strip()}", 3600, _fn)
 
-# ---------- Routes ----------
+def get_fitgirl_details(game_name):
+    """Pull FitGirl repack metadata + mirror links from WP REST API."""
+    def _fn():
+        empty = {"found": False, "url": None, "repack_size": None, "original_size": None, "features": [], "mirrors": [], "torrent": None}
+        q = requests.utils.quote(game_name.strip())
+        api_url = f"https://fitgirl-repacks.site/wp-json/wp/v2/posts?search={q}&per_page=5"
+        search_url = f"https://fitgirl-repacks.site/?s={q}"
+        try:
+            r = requests.get(api_url, headers=HEADERS, timeout=7)
+            if r.status_code != 200:
+                return empty
+            posts = r.json()
+            if not isinstance(posts, list) or not posts:
+                return empty
+
+            target = game_name.lower().strip()
+            chosen = None
+            for p in posts:
+                title = (p.get("title", {}).get("rendered") or "").lower()
+                if target in title or title.strip() in target:
+                    chosen = p
+                    break
+            if not chosen:
+                first_word = target.split()[0] if target.split() else target
+                for p in posts:
+                    if first_word in (p.get("slug") or "").lower():
+                        chosen = p
+                        break
+            if not chosen:
+                chosen = posts[0]
+
+            content = chosen.get("content", {}).get("rendered") or ""
+            link = chosen.get("link") or search_url
+
+            repack_size, original_size = None, None
+            m = re.search(r'Repack Size:\s*(?:<[^>]+>)?([^<\n]+)', content)
+            if m:
+                repack_size = re.sub(r'\s+', ' ', m.group(1)).strip()
+            m = re.search(r'Original Size:\s*(?:<[^>]+>)?([^<\n]+)', content)
+            if m:
+                original_size = re.sub(r'\s+', ' ', m.group(1)).strip()
+
+            features = []
+            feat_match = re.search(r'Repack Features.*?<ul>(.*?)</ul>', content, re.IGNORECASE | re.DOTALL)
+            if feat_match:
+                items = re.findall(r'<li>(.*?)</li>', feat_match.group(1), re.DOTALL)
+                for it in items:
+                    clean = re.sub(r'<[^>]+>', '', it)
+                    clean = re.sub(r'\s+', ' ', clean).strip()
+                    if clean and len(clean) < 260:
+                        features.append(clean)
+
+            mirrors = []
+            host_patterns = [
+                ("DataNodes", r'href="(https://datanodes\.to/[^"]+)"'),
+                ("FuckingFast", r'href="(https://fuckingfast\.co/[^"]+)"'),
+                ("FileKeeper", r'href="(https://filekeeper\.net/[^"]+)"'),
+                ("Paste / Multi-part", r'href="(https://paste\.fitgirl-repacks\.site/[^"]+)"'),
+            ]
+            for label, pat in host_patterns:
+                found = re.findall(pat, content, re.IGNORECASE)
+                if found:
+                    mirrors.append({
+                        "name": label,
+                        "urls": list(dict.fromkeys(found))[:5]
+                    })
+
+            torrent = None
+            m_tor = re.search(r'href="(https://[^"]*1337x\.to/torrent/[^"]+)"', content, re.IGNORECASE)
+            if m_tor:
+                torrent = m_tor.group(1)
+            else:
+                m_mag = re.search(r'href="(magnet:\?xt=urn:btih:[^"]+)"', content, re.IGNORECASE)
+                if m_mag:
+                    torrent = m_mag.group(1)
+
+            return {
+                "found": True,
+                "url": link,
+                "repack_size": repack_size,
+                "original_size": original_size,
+                "features": features[:8],
+                "mirrors": mirrors,
+                "torrent": torrent
+            }
+        except Exception as e:
+            print("FITGIRL DETAILS ERROR:", e)
+            return empty
+    return cached(f"fitgirldet:{game_name.lower().strip()}", 3600, _fn)
+
 @app.route("/", methods=["GET", "POST"])
 def index():
     init_db()
@@ -576,6 +659,7 @@ def game_detail(game_id):
         "screenshots": screenshots,
         "store_links": best_one,
         "fitgirl_url": get_fitgirl_link(name),
+        "fitgirl": get_fitgirl_details(name),
     }
 
     result = None
