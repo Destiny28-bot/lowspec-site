@@ -6,7 +6,7 @@ API_KEY = "f02a7da04d6044b481bf8f2dd3cf8c7d"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
 
 CPU_LIST = [
-    "Intel Celeron", "Intel Pentium", "AMD Athlon",
+    "Intel Celeron N4020", "Intel Pentium", "AMD Athlon",
     "Intel Core i3-2100", "Intel Core i5-2500K", "Intel Core i7-2600",
     "Intel Core i3-3220", "Intel Core i5-3470", "Intel Core i7-3770",
     "Intel Core i3-4130", "Intel Core i5-4460", "Intel Core i7-4770",
@@ -17,6 +17,7 @@ CPU_LIST = [
     "Intel Core i3-10100", "Intel Core i5-10400", "Intel Core i7-10700",
     "Intel Core i5-11400", "Intel Core i7-11700",
     "Intel Core i5-12400", "Intel Core i7-12700K", "Intel Core i9-13900K",
+    "Intel N100", "Intel N95",
     "AMD Ryzen 3 2200G", "AMD Ryzen 3 3200G",
     "AMD Ryzen 5 2600", "AMD Ryzen 5 3600", "AMD Ryzen 5 5600X",
     "AMD Ryzen 7 3700X", "AMD Ryzen 7 5800X",
@@ -36,17 +37,14 @@ GPU_LIST = [
 ]
 
 GAME_LIST = [
-    "GTA V", "GTA IV", "GTA III", "GTA San Andreas", "GTA Vice City",
-    "Minecraft", "Roblox", "Valorant", "Fortnite", "PUBG",
-    "Counter-Strike 2", "CS:GO", "The Witcher 3", "Cyberpunk 2077",
-    "Red Dead Redemption 2", "EA Sports FC 24", "FIFA 23",
-    "FIFA 19", "FIFA 18", "FIFA 17", "FIFA 14", "FIFA 07",
-    "PES 2020", "PES 2019", "PES 2018", "PES 2017", "PES 2016", "PES 2013",
-    "eFootball 2024", "Among Us", "Fall Guys", "Rocket League",
-    "League of Legends", "Dota 2", "Portal 2", "Left 4 Dead 2",
-    "Resident Evil 4", "God of War", "Need for Speed Most Wanted",
-    "NFS Underground 2", "Call of Duty 4 Modern Warfare", "COD Black Ops 1",
-    "COD MW2", "Forza Horizon 5", "Elden Ring"
+    "GTA V", "GTA IV", "GTA San Andreas", "Minecraft", "Roblox",
+    "Valorant", "Fortnite", "PUBG", "Counter-Strike 2", "CS:GO",
+    "The Witcher 3", "Cyberpunk 2077", "Red Dead Redemption 2",
+    "FIFA 23", "FIFA 19", "PES 2020", "PES 2017", "eFootball 2024",
+    "Among Us", "Fall Guys", "Rocket League", "League of Legends",
+    "Dota 2", "Portal 2", "Left 4 Dead 2", "Resident Evil 4",
+    "God of War", "Forza Horizon 5", "Elden Ring", "Stardew Valley",
+    "Terraria", "Bloons TD 6", "Garry's Mod", "Subnautica"
 ]
 
 FREE_GAMES = [
@@ -92,7 +90,7 @@ def score_pc(game_name, cpu, gpu, ram):
         score += 3
     elif any(x in cpu_low for x in ["i5", "ryzen 5", "m1"]):
         score += 2
-    elif any(x in cpu_low for x in ["i3", "ryzen 3", "celeron", "pentium", "athlon"]):
+    elif any(x in cpu_low for x in ["i3", "ryzen 3", "celeron", "pentium", "athlon", "n100", "n95", "n4020"]):
         score += 1
 
     if any(x in gpu_low for x in ["rtx", "rx 6", "rx 7", "gtx 1660", "gtx 1070", "gtx 1060"]):
@@ -164,7 +162,7 @@ def roast_pc(cpu, gpu, ram, verdict):
             "4GB RAM? You can either open the game or your browser, not both.",
             "4GB RAM in 2026? That's not a gaming PC, that's a PowerPoint machine."
         ])
-    if any(x in cpu.lower() for x in ["celeron", "pentium", "athlon"]):
+    if any(x in cpu.lower() for x in ["celeron", "pentium", "athlon", "n4020", "n100", "n95"]):
         return random.choice([
             "That CPU is so old it belongs in a museum, not a gaming setup. Stop playing yourself.",
             "That CPU has no right being near modern games. It's going to explode.",
@@ -191,7 +189,6 @@ def get_youtube_id(game, cpu, ram):
     return None
 
 def get_real_stores(game_name):
-    # Query RAWG to find the game's real store URLs
     try:
         s_url = f"https://api.rawg.io/api/games?key={API_KEY}&search={requests.utils.quote(game_name)}&page_size=1"
         s_res = requests.get(s_url, timeout=10).json()
@@ -212,7 +209,6 @@ def get_real_stores(game_name):
     except Exception as e:
         print("STORE ERROR:", e)
 
-    # Fallback: delisted / key stores for old games
     q = requests.utils.quote(game_name)
     return [
         {"name": "G2A (Key)", "url": f"https://www.g2a.com/search?query={q}"},
@@ -226,6 +222,7 @@ def index():
     log_event("view", "homepage")
 
     q = request.args.get("q", "").strip()
+    tab = request.args.get("tab", "all").strip()
     games = []
     result = None
     selected_game = None
@@ -237,10 +234,17 @@ def index():
     cpu_input = ""
     gpu_input = ""
     ram_input = ""
+    featured_game = None
 
-    url = f"https://api.rawg.io/api/games?key={API_KEY}&platforms=4&page_size=20"
+    url = f"https://api.rawg.io/api/games?key={API_KEY}&platforms=4&page_size=12"
     if q:
         url += f"&search={q}"
+    elif tab == "free":
+        url += "&tags=free-to-play"
+    elif tab == "indie":
+        url += "&genres=indie"
+    else:
+        url += "&ordering=-rating"
 
     try:
         res = requests.get(url, timeout=10).json()
@@ -249,10 +253,15 @@ def index():
                 gname = g.get("name", "Unknown")
                 games.append({
                     "name": gname,
+                    "slug": g.get("slug", ""),
                     "image": g.get("background_image", ""),
-                    "rating": g.get("rating", "N/A"),
+                    "rating": round((g.get("rating", 0) or 0) * 20),
+                    "reviews": g.get("ratings_count", 0),
+                    "genres": ", ".join([x.get("name", "") for x in (g.get("genres") or [])[:2]]) or "PC Game",
                     "store_links": get_real_stores(gname)
                 })
+            if games:
+                featured_game = games[0]
     except Exception as e:
         print("RAWG ERROR:", e)
 
@@ -274,10 +283,26 @@ def index():
         store_links = get_real_stores(game_name_input)
         log_event("check", game_name_input)
 
+        try:
+            f_url = f"https://api.rawg.io/api/games?key={API_KEY}&search={requests.utils.quote(game_name_input)}&page_size=1"
+            f_res = requests.get(f_url, timeout=10).json()
+            if f_res.get("results"):
+                fg = f_res["results"][0]
+                featured_game = {
+                    "name": fg.get("name", game_name_input),
+                    "image": fg.get("background_image", "")
+                }
+        except Exception:
+            pass
+
+    if not featured_game:
+        featured_game = {"name": "Bloons TD 6", "image": "https://cdn.akamai.steamstatic.com/steam/apps/960090/header.jpg"}
+
     return render_template(
         "index.html",
         games=games,
         query=q,
+        tab=tab,
         result=result,
         selected_game=selected_game,
         youtube_id=youtube_id,
@@ -288,6 +313,7 @@ def index():
         roast=roast,
         store_links=store_links,
         free_games=FREE_GAMES,
+        featured_game=featured_game,
         game_value=game_name_input,
         cpu_value=cpu_input,
         gpu_value=gpu_input,
@@ -297,9 +323,7 @@ def index():
 @app.route("/track", methods=["POST"])
 def track():
     data = request.get_json(silent=True) or {}
-    store = data.get("store", "unknown")
-    game = data.get("game", "unknown")
-    log_event("store_click", f"{store}:{game}")
+    log_event("store_click", f"{data.get('store','unknown')}:{data.get('game','unknown')}")
     return jsonify({"ok": True})
 
 @app.route("/stats")
