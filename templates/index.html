@@ -156,6 +156,48 @@
     }
     .store-btn:hover { background: #374151; }
 
+    .free-section {
+      background: #1a1a24;
+      border: 1px solid #2c2c3c;
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 20px;
+    }
+    .free-section h2 {
+      margin: 0 0 12px;
+      font-size: 16px;
+      color: #4ade80;
+    }
+    .free-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .free-card {
+      background: #12121a;
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      border: 1px solid #262638;
+    }
+    .free-card img { width: 100%; height: 110px; object-fit: cover; background: #222; }
+    .free-card h3 { font-size: 14px; margin: 8px 10px 4px; color: #fff; }
+    .free-card small { font-size: 11px; color: #4ade80; margin: 0 10px 6px; }
+    .free-card p { font-size: 11px; color: #aaa; margin: 0 10px 8px; }
+    .free-btn {
+      display: block;
+      text-align: center;
+      background: #16a34a;
+      color: #fff;
+      padding: 8px;
+      text-decoration: none;
+      font-size: 12px;
+      font-weight: 700;
+      margin-top: auto;
+    }
+    .free-btn:hover { background: #22c55e; }
+
     .search-row {
       display: flex;
       gap: 8px;
@@ -268,6 +310,22 @@
     {% endif %}
   </div>
 
+  <!-- FREE GAMES SECTION -->
+  <div class="free-section">
+    <h2>🆓 Free PC Games (Download Without Paying)</h2>
+    <div class="free-grid">
+      {% for fg in free_games %}
+      <div class="free-card">
+        <img src="{{ fg.image }}" alt="">
+        <h3>{{ fg.name }}</h3>
+        <small>{{ fg.tag }}</small>
+        <p>{{ fg.note }}</p>
+        <a class="free-btn" href="{{ fg.url }}" target="_blank">Free Download</a>
+      </div>
+      {% endfor %}
+    </div>
+  </div>
+
   <div class="autofill-row">
     <button type="button" class="autofill-btn" onclick="autoFillPC()">⚡ Auto-Fill My PC (approx)</button>
     <button type="button" class="manual-btn" onclick="manualFillPC()">✍️ Manual Fill</button>
@@ -360,13 +418,10 @@
     function pickVoice(gender) {
       if (!voices.length) loadVoices();
       const vlist = voices.length ? voices : window.speechSynthesis.getVoices();
-
       const femaleRx = /zira|aria|jenny|michelle|samantha|victoria|female|google us english/i;
       const maleRx = /david|mark|guy|alex|daniel|george|male|google uk english male/i;
-
       const f = vlist.find(v => femaleRx.test(v.name));
       const m = vlist.find(v => maleRx.test(v.name));
-
       if (gender === 'female') return f || vlist.find(v => /en/i.test(v.lang)) || vlist[0] || null;
       return m || vlist.find(v => /en/i.test(v.lang)) || vlist[0] || null;
     }
@@ -376,7 +431,6 @@
       window.speechSynthesis.cancel();
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'en-US';
-
       if (verdict.includes("HARD TO RUN")) {
         utter.pitch = 1.45;
         utter.rate = 1.2;
@@ -390,7 +444,6 @@
         utter.rate = 1.05;
         utter.voice = pickVoice('female');
       }
-
       window.speechSynthesis.speak(utter);
     }
 
