@@ -55,74 +55,64 @@ STORES = [
 
 FREE_GAMES = [
     {
-        "name": "Fortnite",
-        "tag": "Steam / Epic F2P",
-        "image": "https://cdn2.unrealengine.com/fortnite-battle-royale-1920x1080-8b7b8d6d4c6f.jpg",
-        "url": "https://store.epicgames.com/en-US/p/fortnite",
-        "note": "100% Free to Play"
-    },
-    {
-        "name": "Valorant",
-        "tag": "Free FPS",
-        "image": "https://cdn.akamai.steamstatic.com/steam/apps/1234560/header.jpg",
-        "url": "https://playvalorant.com/",
-        "note": "100% Free to Play"
-    },
-    {
-        "name": "Counter-Strike 2",
-        "tag": "Steam Free",
-        "image": "https://cdn.akamai.steamstatic.com/steam/apps/730/header.jpg",
-        "url": "https://store.steampowered.com/app/730/CounterStrike_2/",
-        "note": "Free on Steam"
-    },
-    {
         "name": "0 A.D.",
-        "tag": "Open Source RTS",
-        "image": "https://play0ad.com/wp-content/uploads/2019/05/0ad-header.jpg",
-        "url": "https://play0ad.com/download/",
-        "note": "Free open-source download"
+        "tag": "Open-Source RTS",
+        "image": "https://play0ad.com/images/0ad-logo.png",
+        "url": "https://play0ad.com/download/"
     },
     {
         "name": "SuperTuxKart",
-        "tag": "Open Source Racing",
-        "image": "https://supertuxkart.net/images/thumb/6/6c/Supertuxkart_logo.png/300px-Supertuxkart_logo.png",
-        "url": "https://supertuxkart.net/Download",
-        "note": "Free open-source download"
+        "tag": "Open-Source Racing",
+        "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/44/Supertuxkart_logo.svg/512px-Supertuxkart_logo.svg.png",
+        "url": "https://supertuxkart.net/Download"
     },
     {
         "name": "OpenTTD",
-        "tag": "Open Source Sim",
-        "image": "https://www.openttd.org/static/img/logo.png",
-        "url": "https://www.openttd.org/downloads/openttd-releases/latest.html",
-        "note": "Free open-source download"
+        "tag": "Open-Source Transport",
+        "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/OpenTTD_logo.svg/512px-OpenTTD_logo.svg.png",
+        "url": "https://www.openttd.org/downloads/openttd-releases/latest.html"
     },
     {
         "name": "Xonotic",
-        "tag": "Open Source FPS",
-        "image": "https://xonotic.org/images/xonotic-logo.png",
-        "url": "https://xonotic.org/download/",
-        "note": "Free open-source download"
+        "tag": "Open-Source FPS",
+        "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Xonotic_logo.svg/512px-Xonotic_logo.svg.png",
+        "url": "https://xonotic.org/download/"
     },
     {
         "name": "Battle for Wesnoth",
-        "tag": "Open Source Strategy",
-        "image": "https://www.wesnoth.org/images/logo.png",
-        "url": "https://www.wesnoth.org/#download",
-        "note": "Free open-source download"
+        "tag": "Open-Source Strategy",
+        "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Wesnoth_logo.svg/512px-Wesnoth_logo.svg.png",
+        "url": "https://www.wesnoth.org/#download"
     },
     {
-        "name": "Epic Free Games",
-        "tag": "Weekly Free",
-        "image": "https://cdn2.unrealengine.com/epic-games-store-logo.png",
-        "url": "https://store.epicgames.com/en-US/free-games",
-        "note": "Claim free games every week"
+        "name": "Minetest / Luanti",
+        "tag": "Free Minecraft Alternative",
+        "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Minetest_logo.png/512px-Minetest_logo.png",
+        "url": "https://www.luanti.org/downloads/"
     },
     {
-        "name": "itch.io Free Games",
-        "tag": "Indie Free",
-        "image": "https://itch.io/static/images/itchio-logo.png",
-        "url": "https://itch.io/games/free",
-        "note": "Thousands of free indie games"
+        "name": "Fortnite",
+        "tag": "Free-to-Play",
+        "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Fortnite_F_lettermark_logo.png/512px-Fortnite_F_lettermark_logo.png",
+        "url": "https://store.epicgames.com/en-US/p/fortnite"
+    },
+    {
+        "name": "Valorant",
+        "tag": "Free-to-Play FPS",
+        "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Valorant_logo_-_pink_color_version.svg/512px-Valorant_logo_-_pink_color_version.svg.png",
+        "url": "https://playvalorant.com/"
+    },
+    {
+        "name": "CS2",
+        "tag": "Free on Steam",
+        "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Counter-Strike_2_logo.svg/512px-Counter-Strike_2_logo.svg.png",
+        "url": "https://store.steampowered.com/app/730/CounterStrike_2/"
+    },
+    {
+        "name": "Epic Free Weekly",
+        "tag": "Claim Free Games",
+        "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Epic_Games_logo.svg/512px-Epic_Games_logo.svg.png",
+        "url": "https://store.epicgames.com/en-US/free-games"
     }
 ]
 
