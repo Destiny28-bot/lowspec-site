@@ -53,6 +53,79 @@ STORES = [
     ("Fanatical", "https://www.fanatical.com/en/search?search=")
 ]
 
+FREE_GAMES = [
+    {
+        "name": "Fortnite",
+        "tag": "Steam / Epic F2P",
+        "image": "https://cdn2.unrealengine.com/fortnite-battle-royale-1920x1080-8b7b8d6d4c6f.jpg",
+        "url": "https://store.epicgames.com/en-US/p/fortnite",
+        "note": "100% Free to Play"
+    },
+    {
+        "name": "Valorant",
+        "tag": "Free FPS",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/1234560/header.jpg",
+        "url": "https://playvalorant.com/",
+        "note": "100% Free to Play"
+    },
+    {
+        "name": "Counter-Strike 2",
+        "tag": "Steam Free",
+        "image": "https://cdn.akamai.steamstatic.com/steam/apps/730/header.jpg",
+        "url": "https://store.steampowered.com/app/730/CounterStrike_2/",
+        "note": "Free on Steam"
+    },
+    {
+        "name": "0 A.D.",
+        "tag": "Open Source RTS",
+        "image": "https://play0ad.com/wp-content/uploads/2019/05/0ad-header.jpg",
+        "url": "https://play0ad.com/download/",
+        "note": "Free open-source download"
+    },
+    {
+        "name": "SuperTuxKart",
+        "tag": "Open Source Racing",
+        "image": "https://supertuxkart.net/images/thumb/6/6c/Supertuxkart_logo.png/300px-Supertuxkart_logo.png",
+        "url": "https://supertuxkart.net/Download",
+        "note": "Free open-source download"
+    },
+    {
+        "name": "OpenTTD",
+        "tag": "Open Source Sim",
+        "image": "https://www.openttd.org/static/img/logo.png",
+        "url": "https://www.openttd.org/downloads/openttd-releases/latest.html",
+        "note": "Free open-source download"
+    },
+    {
+        "name": "Xonotic",
+        "tag": "Open Source FPS",
+        "image": "https://xonotic.org/images/xonotic-logo.png",
+        "url": "https://xonotic.org/download/",
+        "note": "Free open-source download"
+    },
+    {
+        "name": "Battle for Wesnoth",
+        "tag": "Open Source Strategy",
+        "image": "https://www.wesnoth.org/images/logo.png",
+        "url": "https://www.wesnoth.org/#download",
+        "note": "Free open-source download"
+    },
+    {
+        "name": "Epic Free Games",
+        "tag": "Weekly Free",
+        "image": "https://cdn2.unrealengine.com/epic-games-store-logo.png",
+        "url": "https://store.epicgames.com/en-US/free-games",
+        "note": "Claim free games every week"
+    },
+    {
+        "name": "itch.io Free Games",
+        "tag": "Indie Free",
+        "image": "https://itch.io/static/images/itchio-logo.png",
+        "url": "https://itch.io/games/free",
+        "note": "Thousands of free indie games"
+    }
+]
+
 def init_db():
     conn = sqlite3.connect("clicks.db")
     conn.execute("CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, kind TEXT, detail TEXT, ts DATETIME DEFAULT CURRENT_TIMESTAMP)")
@@ -173,20 +246,18 @@ def roast_pc(cpu, gpu, ram, verdict):
         return random.choice(lines)
 
     if ram <= 2:
-        lines = [
+        return random.choice([
             "Two gigabytes of RAM? Bro your PC is running on hopes and prayers. Throw it in the bin.",
             "2GB RAM? Even your toaster is stronger than this thing.",
             "2GB RAM? Your computer has to choose between running the game and running Windows."
-        ]
-        return random.choice(lines)
+        ])
 
     if ram <= 4:
-        lines = [
+        return random.choice([
             "Four gigs of RAM? Opening Chrome alone is cardio for this thing. Stop embarrassing yourself.",
             "4GB RAM? You can either open the game or your browser, not both.",
             "4GB RAM in 2026? That's not a gaming PC, that's a PowerPoint machine."
-        ]
-        return random.choice(lines)
+        ])
 
     if any(x in cpu.lower() for x in ["celeron", "pentium", "athlon"]):
         return random.choice([
@@ -285,6 +356,7 @@ def index():
         game_list=GAME_LIST,
         roast=roast,
         store_links=store_links,
+        free_games=FREE_GAMES,
         game_value=game_name_input,
         cpu_value=cpu_input,
         gpu_value=gpu_input,
