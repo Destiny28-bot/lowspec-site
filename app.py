@@ -374,39 +374,12 @@ def build_store_links_fast(game_name):
         {"name": "Steam", "url": f"https://store.steampowered.com/search/?term={qg}"},
     ]
 
-def get_fitgirl_link(game_name):
+def get_download_details(game_name):
+    """Pull repack metadata + mirror links from API."""
     def _fn():
+        empty = {"found": False, "repack_size": None, "original_size": None, "features": [], "mirrors": [], "torrent": None}
         q = requests.utils.quote(game_name.strip())
         api_url = f"https://fitgirl-repacks.site/wp-json/wp/v2/posts?search={q}&per_page=5"
-        search_url = f"https://fitgirl-repacks.site/?s={q}"
-        try:
-            r = requests.get(api_url, headers=HEADERS, timeout=6)
-            if r.status_code == 200:
-                posts = r.json()
-                if isinstance(posts, list) and posts:
-                    target = game_name.lower().strip()
-                    for p in posts:
-                        title = (p.get("title", {}).get("rendered") or "").lower()
-                        if target in title or title.strip() in target:
-                            return p.get("link")
-                    first_word = target.split()[0] if target.split() else target
-                    for p in posts:
-                        slug = (p.get("slug") or "").lower()
-                        if first_word in slug:
-                            return p.get("link")
-                    return posts[0].get("link")
-        except Exception as e:
-            print("FITGIRL API ERROR:", e)
-        return search_url
-    return cached(f"fitgirl:{game_name.lower().strip()}", 3600, _fn)
-
-def get_fitgirl_details(game_name):
-    """Pull FitGirl repack metadata + mirror links from WP REST API."""
-    def _fn():
-        empty = {"found": False, "url": None, "repack_size": None, "original_size": None, "features": [], "mirrors": [], "torrent": None}
-        q = requests.utils.quote(game_name.strip())
-        api_url = f"https://fitgirl-repacks.site/wp-json/wp/v2/posts?search={q}&per_page=5"
-        search_url = f"https://fitgirl-repacks.site/?s={q}"
         try:
             r = requests.get(api_url, headers=HEADERS, timeout=7)
             if r.status_code != 200:
@@ -432,7 +405,6 @@ def get_fitgirl_details(game_name):
                 chosen = posts[0]
 
             content = chosen.get("content", {}).get("rendered") or ""
-            link = chosen.get("link") or search_url
 
             repack_size, original_size = None, None
             m = re.search(r'Repack Size:\s*(?:<[^>]+>)?([^<\n]+)', content)
@@ -457,7 +429,7 @@ def get_fitgirl_details(game_name):
                 ("DataNodes", r'href="(https://datanodes\.to/[^"]+)"'),
                 ("FuckingFast", r'href="(https://fuckingfast\.co/[^"]+)"'),
                 ("FileKeeper", r'href="(https://filekeeper\.net/[^"]+)"'),
-                ("Paste / Multi-part", r'href="(https://paste\.fitgirl-repacks\.site/[^"]+)"'),
+                ("Multi-part Paste", r'href="(https://paste\.fitgirl-repacks\.site/[^"]+)"'),
             ]
             for label, pat in host_patterns:
                 found = re.findall(pat, content, re.IGNORECASE)
@@ -478,7 +450,6 @@ def get_fitgirl_details(game_name):
 
             return {
                 "found": True,
-                "url": link,
                 "repack_size": repack_size,
                 "original_size": original_size,
                 "features": features[:8],
@@ -486,9 +457,9 @@ def get_fitgirl_details(game_name):
                 "torrent": torrent
             }
         except Exception as e:
-            print("FITGIRL DETAILS ERROR:", e)
+            print("DOWNLOAD DETAILS ERROR:", e)
             return empty
-    return cached(f"fitgirldet:{game_name.lower().strip()}", 3600, _fn)
+    return cached(f"download:{game_name.lower().strip()}", 3600, _fn)
 
 @app.route("/", methods=["GET", "POST"])
 def index():
@@ -562,8 +533,8 @@ def index():
                     "price": price_str,
                     "genres": " · ".join([x.get("name", "") for x in (g.get("genres") or [])[:2]]) or "PC Game",
                     "store_links": best_one,
-                    "fitgirl_url": get_fitgirl_link(gname),
                     "detail_url": f"/game/{g.get('id')}",
+                    "download_url": f"/game/{g.get('id')}#download"
                 })
             if games:
                 featured_game = games[0]
@@ -658,8 +629,7 @@ def game_detail(game_id):
         "description": g.get("description_raw") or "No description available.",
         "screenshots": screenshots,
         "store_links": best_one,
-        "fitgirl_url": get_fitgirl_link(name),
-        "fitgirl": get_fitgirl_details(name),
+        "download": get_download_details(name),
     }
 
     result = None
