@@ -97,22 +97,8 @@
     .sort-row a { color: #9fb0cc; text-decoration: none; font-weight: 600; padding: 5px 10px; border-radius: 14px; }
     .sort-row a.active { color: #ff8575; border: 1px solid #ff8575; background: rgba(255,133,117,0.08); }
 
-    .genre-row {
-      display: grid;
-      grid-template-columns: repeat(8, minmax(0, 1fr));
-      gap: 10px;
-      padding-bottom: 12px;
-      margin-bottom: 16px;
-      width: 100%;
-    }
-    .genre-pill {
-      display: flex; align-items: center; gap: 10px;
-      padding: 10px 12px; border-radius: 12px;
-      background: #101827; border: 1px solid #25324a;
-      color: #dbe7f7; text-decoration: none;
-      font-size: 13px; font-weight: 700;
-      min-width: 0;
-    }
+    .genre-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; padding-bottom: 12px; margin-bottom: 16px; width: 100%; }
+    .genre-pill { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #101827; border: 1px solid #25324a; color: #dbe7f7; text-decoration: none; font-size: 13px; font-weight: 700; min-width: 0; }
     .genre-pill:hover, .genre-pill.active { border-color: #ff8575; color: #fff; }
     .genre-thumb { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; background: #1c2c47; flex-shrink: 0; }
 
@@ -215,7 +201,7 @@
   <div class="hardware-panel">
     <div class="hw-head">
       <h3>Your hardware</h3>
-      <button class="hw-toggle" onclick="toggleHardware(event)" id="hw-toggle-btn">Hide ▾</button>
+      <button class="hw-toggle" onclick="toggleHardware(event)" id="hw-toggle-btn">Add your specs ▾</button>
     </div>
     <div id="hw-body" class="hw-body collapsed">
       <div class="import-row">
@@ -504,7 +490,7 @@
     const body = document.getElementById('hw-body');
     const btn = document.getElementById('hw-toggle-btn');
     body.classList.toggle('collapsed');
-    btn.textContent = body.classList.contains('collapsed') ? 'Show ▸' : 'Hide ▾';
+    btn.textContent = body.classList.contains('collapsed') ? 'Add your specs ▾' : 'Hide ▾';
     if (!body.classList.contains('collapsed')) {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
