@@ -117,8 +117,8 @@
     .card-links { display: flex; gap: 6px; margin-top: auto; flex-wrap: wrap; }
     .card-link { padding: 7px 12px; border-radius: 6px; font-size: 11px; font-weight: 800; background: #16a34a; color: #fff; text-decoration: none; border: none; }
     .card-link:hover { background: #15803d; }
-    .fg-link { background: #b91c1c; }
-    .fg-link:hover { background: #991b1b; }
+    .dl-link { background: #b91c1c; }
+    .dl-link:hover { background: #991b1b; }
 
     .pagination { display: flex; justify-content: space-between; align-items: center; margin-top: 22px; padding-top: 14px; border-top: 1px solid #22304a; font-size: 13px; flex-wrap: wrap; gap: 10px; }
     .page-btn { padding: 8px 14px; border-radius: 8px; border: 1px solid #2b3a56; background: #101827; color: #e6edf7; text-decoration: none; font-weight: 600; }
@@ -389,8 +389,8 @@
             <a class="card-link" href="{{ s.url }}" target="_blank"
                onclick="event.stopPropagation();trackStore('{{ s.name }}','{{ g.name | e }}')">{{ s.name }}</a>
             {% endfor %}
-            <a class="card-link fg-link" href="{{ g.fitgirl_url }}" target="_blank"
-               onclick="event.stopPropagation();trackStore('FitGirl','{{ g.name | e }}')">FitGirl</a>
+            <a class="card-link dl-link" href="{{ g.download_url }}"
+               onclick="event.stopPropagation();">Download</a>
           </div>
         </div>
       </a>
