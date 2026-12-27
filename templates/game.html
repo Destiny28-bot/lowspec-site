@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <title>{{ game.name }} — Pixelport 👾</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Can your PC run {{ game.name }}? Check specs, FPS estimates, and download links.">
+  <meta name="description" content="Can your PC run {{ game.name }}? Download guide, specs, and links.">
   <style>
     * { box-sizing: border-box; }
     body {
@@ -38,40 +38,15 @@
     .meta-row span:first-child { color: #8fa3c2; }
     .meta-row span:last-child { color: #e6edf7; font-weight: 600; }
 
-    .pc-box { background: #0d1626; border: 1px solid #22304a; border-radius: 10px; padding: 12px; margin-top: 14px; }
-    .pc-box h4 { margin: 0 0 6px; color: #fff; font-size: 14px; }
-    .pc-box p { margin: 0 0 10px; font-size: 12px; color: #9fb0cc; }
-    .pc-box input, .pc-box select { width: 100%; margin-bottom: 6px; padding: 9px; border-radius: 6px; border: 1px solid #2b3a56; background: #0b1322; color: #fff; font-size: 12px; }
-    .pc-box input:disabled, .pc-box select:disabled { opacity: 0.5; }
-    .check-btn { padding: 9px 14px; border-radius: 8px; border: 1px solid #435270; background: #101c30; color: #fff; font-weight: 700; cursor: pointer; font-size: 13px; width: 100%; }
-    .check-btn:hover { border-color: #ff8575; }
-
-    .deck-toggle { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 9px 10px; background: #0a1220; border: 1px solid #22304a; border-radius: 7px; font-size: 12px; color: #cfe0ff; cursor: pointer; }
-    .deck-toggle input { accent-color: #ff8575; width: auto; margin: 0; }
-
-    .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 10px; flex-wrap: wrap; }
+    .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; gap: 10px; flex-wrap: wrap; }
     .price-big { font-size: 22px; font-weight: 800; color: #fff; }
-    .buy-btn { padding: 11px 18px; border-radius: 8px; background: #ffb3a1; color: #111; font-weight: 800; text-decoration: none; font-size: 13px; }
-    .dl-buy { background: #b91c1c; color: #fff; cursor: pointer; border: none; }
+    .buy-btn { padding: 11px 18px; border-radius: 8px; background: #ffb3a1; color: #111; font-weight: 800; text-decoration: none; font-size: 13px; border: none; cursor: pointer; }
+    .dl-buy { background: #b91c1c; color: #fff; }
     .dl-buy:hover { background: #991b1b; }
 
     .about-box { background: #101827; border: 1px solid #25324a; border-radius: 14px; padding: 20px; margin-top: 6px; }
     .about-box h3 { margin: 0 0 10px; color: #fff; font-size: 16px; }
     .about-box p { font-size: 13px; color: #b9cae3; line-height: 1.65; white-space: pre-line; margin: 0; }
-
-    .result-box { background: #0d1626; border-left: 5px solid #4ade80; padding: 12px 14px; border-radius: 10px; margin: 10px 0; font-size: 14px; }
-    .roast-box { background: #231318; border-left: 5px solid #ff4d5a; padding: 12px 14px; border-radius: 10px; margin-bottom: 10px; font-size: 14px; cursor: pointer; }
-    .conf-bar { height: 8px; background: #1a2740; border-radius: 6px; overflow: hidden; margin-top: 8px; }
-    .conf-fill { height: 100%; background: linear-gradient(90deg, #ff4d5a, #ffb3a1, #4ade80); }
-    .upgrade-box { background: #16233a; border: 1px solid #2c3d5c; border-radius: 10px; padding: 10px 12px; margin-top: 10px; font-size: 13px; }
-    .turnoff-list { margin: 8px 0 0 16px; font-size: 12px; color: #b9cae3; }
-
-    .fps-slider-box { margin-top: 12px; background: #0d1626; border: 1px solid #22304a; border-radius: 10px; padding: 12px; }
-    .fps-slider-box label { font-size: 12px; color: #93a7c7; font-weight: 700; display: block; margin-bottom: 6px; }
-    .fps-slider-box input[type=range] { width: 100%; accent-color: #ff8575; margin-top: 6px; }
-    .fps-slider-box select { width: 100%; padding: 9px; border-radius: 8px; border: 1px solid #2b3a56; background: #0b1322; color: #fff; font-size: 13px; }
-    .fps-live { text-align: center; margin-top: 10px; font-size: 13px; color: #cfe0ff; }
-    .fps-live b { font-size: 28px; color: #ff8575; display: block; }
 
     .download-box {
       background: #150e12;
@@ -122,32 +97,40 @@
     }
     .dl-torrent-btn:hover { background: #24395c; color: #fff; }
 
+    .tutorial-box {
+      background: #0d1525;
+      border: 1px solid #2b3d5c;
+      border-radius: 14px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .tutorial-box h3 { margin: 0 0 6px; color: #fff; font-size: 18px; }
+    .tutorial-box p { margin: 0 0 14px; font-size: 13px; color: #9fb0cc; }
+    .tutorial-video-wrap {
+      position: relative; padding-bottom: 56.25%; height: 0;
+      overflow: hidden; border-radius: 10px; border: 1px solid #22304a;
+    }
+    .tutorial-video-wrap iframe {
+      position: absolute; inset: 0; width: 100%; height: 100%; border: none;
+    }
+    .tutorial-steps {
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 14px;
+    }
+    .tutorial-step {
+      background: #101c30; border: 1px solid #22304a; border-radius: 10px; padding: 10px 12px;
+      font-size: 12px; color: #cfe0ff;
+    }
+    .tutorial-step b { color: #ff8575; display: block; margin-bottom: 4px; }
+
     .footer { margin-top: 30px; padding-top: 16px; border-top: 1px solid #182338; font-size: 12px; color: #8fa3c2; }
     .socials a { color: #cfe0ff; text-decoration: none; font-weight: 700; margin-left: 12px; }
-
-    .video-modal-bg {
-      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.85);
-      align-items: center; justify-content: center; z-index: 60; padding: 16px;
-    }
-    .video-modal-bg.open { display: flex; }
-    .video-modal {
-      background: #0d1525; border: 1px solid #2b3d5c; border-radius: 14px;
-      padding: 18px; max-width: 720px; width: 100%; color: #e6edf7;
-    }
-    .video-modal h3 { margin: 0 0 8px; color: #fff; }
-    .video-modal p { margin: 0 0 10px; font-size: 12px; color: #9fb0cc; }
-    .video-wrap { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 10px; }
-    .video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
-    .video-close {
-      float: right; background: #1c2c47; border: none; color: #fff;
-      padding: 6px 10px; border-radius: 6px; cursor: pointer;
-    }
 
     @media (max-width: 800px) {
       .wrap { padding: 0 14px 30px; }
       .detail-top { grid-template-columns: 1fr; }
       .hero-img { height: 200px; }
       .screenshots-row { grid-template-columns: 1fr 1fr; }
+      .tutorial-steps { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -179,88 +162,37 @@
       <div class="meta-row"><span>Publisher</span><span>{{ game.publisher }}</span></div>
       <div class="meta-row"><span>Release date</span><span>{{ game.release }}</span></div>
 
-      <div class="pc-box">
-        <h4>Your PC</h4>
-        <p>Add your PC specs to check this game.</p>
-        <form method="POST" action="/game/{{ game.id }}/check">
-          <label class="deck-toggle">
-            <input type="checkbox" name="deck" value="1" id="deck-check"
-                   onchange="toggleDeck(this)" {% if is_deck %}checked{% endif %}>
-            <span>🎮 Check as <strong>Steam Deck / Handheld</strong></span>
-          </label>
-          <input id="cpu-input" name="cpu" value="{{ cpu_value }}" placeholder="CPU (e.g. i5-10400)" {% if not is_deck %}required{% endif %}>
-          <input id="gpu-input" name="gpu" value="{{ gpu_value }}" placeholder="GPU (e.g. Intel UHD 620)" {% if not is_deck %}required{% endif %}>
-          <select id="ram-select" name="ram" {% if not is_deck %}required{% endif %}>
-            <option value="">Choose RAM</option>
-            <option value="2" {% if ram_value == '2' %}selected{% endif %}>2 GB</option>
-            <option value="4" {% if ram_value == '4' %}selected{% endif %}>4 GB</option>
-            <option value="8" {% if ram_value == '8' %}selected{% endif %}>8 GB</option>
-            <option value="16" {% if ram_value == '16' %}selected{% endif %}>16 GB</option>
-            <option value="32" {% if ram_value == '32' %}selected{% endif %}>32 GB</option>
-          </select>
-          <button class="check-btn" type="submit">Check my PC</button>
-        </form>
-      </div>
-
       <div class="price-row">
         <div class="price-big">{{ game.price }}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           {% if not game.is_free %}
           <a class="buy-btn" href="{{ game.steam_url }}" target="_blank">Steam</a>
           {% endif %}
-          <button type="button" class="buy-btn dl-buy" onclick="openVideoModal()">
+          <a class="buy-btn dl-buy" href="#download">
             {% if game.is_free %}Free Download{% else %}Download{% endif %}
-          </button>
+          </a>
         </div>
       </div>
     </div>
   </div>
 
-  {% if result %}
-  <div class="info-panel" style="margin-bottom: 20px;">
-    <div class="result-box">
-      <strong>{{ selected_game }} — {{ result.verdict }}</strong><br>
-      Recommended: <strong>{{ result.settings }}</strong><br>
-      {{ result.preview_text }}
-      <div class="conf-bar"><div class="conf-fill" style="width: {{ result.confidence }}%;"></div></div>
-      <div style="font-size:11px;color:#9fb0cc;margin-top:4px;">Confidence: {{ result.confidence }}%</div>
-
-      {% if result.fps_raw %}
-      <div class="fps-slider-box" data-fps-raw="{{ result.fps_raw }}">
-        <label>🎚️ FPS Slider — drag to see your frames</label>
-        <select id="fps-res">
-          <option value="1.0">720p Low</option>
-          <option value="0.7" selected>1080p Medium</option>
-          <option value="0.45">1080p High</option>
-          <option value="0.28">1440p Ultra</option>
-        </select>
-        <input type="range" id="fps-res-range" min="0" max="3" value="1" step="1" oninput="updateFps()">
-        <div class="fps-live">Estimated FPS<b id="fps-live-num">{{ result.fps_raw }}</b></div>
-      </div>
-      {% endif %}
-
-      {% if result.upgrade %}
-      <div class="upgrade-box">
-        💡 <strong>Cheapest upgrade:</strong> {{ result.upgrade.tip }}
-      </div>
-      {% endif %}
-
-      {% if result.turn_off %}
-      <div style="margin-top:8px;font-size:12px;color:#cfe0ff;"><strong>Turn these off for FPS:</strong>
-        <ul class="turnoff-list">
-          {% for t in result.turn_off %}<li>{{ t }}</li>{% endfor %}
-        </ul>
-      </div>
-      {% endif %}
+  <div class="tutorial-box" id="tutorial">
+    <h3>🎬 How to download (AI Tutorial)</h3>
+    <p>Watch this 30-second guide before downloading. Works in browser only.</p>
+    <div class="tutorial-video-wrap">
+      <!-- REPLACE dQw4w9WgXcQ WITH YOUR OWN YOUTUBE VIDEO ID -->
+      <iframe
+        src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+        title="How to download tutorial"
+        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+        allowfullscreen></iframe>
     </div>
-
-    {% if roast %}
-    <div class="roast-box" id="roast-box" data-roast="{{ roast }}" data-verdict="{{ result.verdict }}">
-      🔥 {{ roast }}
+    <div class="tutorial-steps">
+      <div class="tutorial-step"><b>1. Pick ONE host</b>Choose DataNodes or FuckingFast. Don't mix.</div>
+      <div class="tutorial-step"><b>2. Download ALL parts</b>Part 1, 2, 3... all from same host.</div>
+      <div class="tutorial-step"><b>3. Extract Part 1</b>Use WinRAR / 7-Zip. Install & play.</div>
     </div>
-    {% endif %}
   </div>
-  {% endif %}
 
   {% if game.download and game.download.found %}
   <div class="download-box" id="download">
@@ -316,7 +248,7 @@
       <h3>⬇️ Free / Direct Download</h3>
     </div>
     <div class="dl-note">
-      No repack found for this title yet. Check the Steam page or watch the quick guide below.
+      No repack found for this title yet. Check the Steam page above or watch the tutorial.
     </div>
   </div>
   {% endif %}
@@ -336,90 +268,5 @@
     </div>
   </div>
 </div>
-
-<div id="video-modal" class="video-modal-bg">
-  <div class="video-modal">
-    <button class="video-close" onclick="closeVideoModal()">×</button>
-    <h3>How to download & install</h3>
-    <p>Quick browser-only walkthrough. Pick one host, grab all parts, extract Part 1.</p>
-    <div class="video-wrap">
-      <iframe id="howto-video" src="" allow="autoplay; encrypted-media" allowfullscreen></iframe>
-    </div>
-  </div>
-</div>
-
-<script>
-  const FPS_MULT = [1.0, 0.7, 0.45, 0.28];
-
-  function updateFps() {
-    const box = document.querySelector('.fps-slider-box');
-    if (!box) return;
-    const raw = parseFloat(box.getAttribute('data-fps-raw')) || 30;
-    const range = document.getElementById('fps-res-range');
-    const sel = document.getElementById('fps-res');
-    const num = document.getElementById('fps-live-num');
-    const idx = parseInt(range.value, 10);
-    if (sel) sel.selectedIndex = idx;
-    const val = Math.max(5, Math.round(raw * FPS_MULT[idx]));
-    if (num) num.textContent = val;
-  }
-
-  document.addEventListener('change', (e) => {
-    if (e.target.id === 'fps-res') {
-      const map = { "1.0": 0, "0.7": 1, "0.45": 2, "0.28": 3 };
-      const r = document.getElementById('fps-res-range');
-      if (r) { r.value = map[e.target.value] ?? 1; updateFps(); }
-    }
-  });
-
-  function toggleDeck(el) {
-    const cpu = document.getElementById('cpu-input');
-    const gpu = document.getElementById('gpu-input');
-    const ram = document.getElementById('ram-select');
-    if (!cpu || !gpu || !ram) return;
-    if (el.checked) {
-      cpu.dataset.backup = cpu.value;
-      gpu.dataset.backup = gpu.value;
-      ram.dataset.backup = ram.value;
-      cpu.value = 'Steam Deck APU';
-      gpu.value = 'Steam Deck RDNA2';
-      ram.value = '16';
-      cpu.disabled = gpu.disabled = ram.disabled = true;
-    } else {
-      cpu.value = cpu.dataset.backup || '';
-      gpu.value = gpu.dataset.backup || '';
-      ram.value = ram.dataset.backup || '';
-      cpu.disabled = gpu.disabled = ram.disabled = false;
-    }
-  }
-
-  function openVideoModal() {
-    const modal = document.getElementById('video-modal');
-    const iframe = document.getElementById('howto-video');
-    if (iframe && !iframe.src) {
-      // Replace with your own hosted video / YouTube walkthrough URL
-      iframe.src = "https://www.youtube.com/embed/dQw4w9WgXcQ?autoplay=1";
-    }
-    modal.classList.add('open');
-  }
-  function closeVideoModal() {
-    const modal = document.getElementById('video-modal');
-    modal.classList.remove('open');
-    const iframe = document.getElementById('howto-video');
-    if (iframe) {
-      const src = iframe.src;
-      iframe.src = src;
-    }
-  }
-
-  window.addEventListener('load', () => {
-    const deckCheck = document.getElementById('deck-check');
-    if (deckCheck && deckCheck.checked) toggleDeck(deckCheck);
-    if (window.location.hash === '#download') {
-      const el = document.getElementById('download');
-      if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
-    }
-  });
-</script>
 </body>
 </html>
