@@ -61,10 +61,14 @@ FREE_GAMES = [
 ]
 
 GENRES = [
-    ("action", "Action"), ("role-playing-games-rpg", "RPG"),
-    ("strategy", "Strategy"), ("simulation", "Simulation"),
-    ("adventure", "Adventure"), ("puzzle", "Puzzle"),
-    ("racing", "Racing"), ("horror", "Horror")
+    ("action", "Action", "https://cdn.akamai.steamstatic.com/steam/apps/730/header.jpg"),
+    ("role-playing-games-rpg", "RPG", "https://cdn.akamai.steamstatic.com/steam/apps/292030/header.jpg"),
+    ("strategy", "Strategy", "https://cdn.akamai.steamstatic.com/steam/apps/289070/header.jpg"),
+    ("simulation", "Simulation", "https://cdn.akamai.steamstatic.com/steam/apps/413150/header.jpg"),
+    ("adventure", "Adventure", "https://cdn.akamai.steamstatic.com/steam/apps/620/header.jpg"),
+    ("puzzle", "Puzzle", "https://cdn.akamai.steamstatic.com/steam/apps/400/header.jpg"),
+    ("racing", "Racing", "https://cdn.akamai.steamstatic.com/steam/apps/244210/header.jpg"),
+    ("horror", "Horror", "https://cdn.akamai.steamstatic.com/steam/apps/883710/header.jpg")
 ]
 
 SORTS = [
