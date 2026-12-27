@@ -380,6 +380,32 @@ def build_store_links_fast(game_name):
         {"name": "Steam", "url": f"https://store.steampowered.com/search/?term={qg}"},
     ]
 
+def get_fitgirl_link(game_name):
+    def _fn():
+        q = requests.utils.quote(game_name.strip())
+        api_url = f"https://fitgirl-repacks.site/wp-json/wp/v2/posts?search={q}&per_page=5"
+        search_url = f"https://fitgirl-repacks.site/?s={q}"
+        try:
+            r = requests.get(api_url, headers=HEADERS, timeout=6)
+            if r.status_code == 200:
+                posts = r.json()
+                if isinstance(posts, list) and posts:
+                    target = game_name.lower().strip()
+                    for p in posts:
+                        title = (p.get("title", {}).get("rendered") or "").lower()
+                        if target in title or title.strip() in target:
+                            return p.get("link")
+                    first_word = target.split()[0] if target.split() else target
+                    for p in posts:
+                        slug = (p.get("slug") or "").lower()
+                        if first_word in slug:
+                            return p.get("link")
+                    return posts[0].get("link")
+        except Exception as e:
+            print("FITGIRL API ERROR:", e)
+        return search_url
+    return cached(f"fitgirl:{game_name.lower().strip()}", 3600, _fn)
+
 # ---------- Routes ----------
 @app.route("/", methods=["GET", "POST"])
 def index():
@@ -453,6 +479,7 @@ def index():
                     "price": price_str,
                     "genres": " · ".join([x.get("name", "") for x in (g.get("genres") or [])[:2]]) or "PC Game",
                     "store_links": best_one,
+                    "fitgirl_url": get_fitgirl_link(gname),
                     "detail_url": f"/game/{g.get('id')}",
                 })
             if games:
@@ -548,6 +575,7 @@ def game_detail(game_id):
         "description": g.get("description_raw") or "No description available.",
         "screenshots": screenshots,
         "store_links": best_one,
+        "fitgirl_url": get_fitgirl_link(name),
     }
 
     result = None
