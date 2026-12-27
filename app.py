@@ -44,18 +44,9 @@ GAME_LIST = [
     "PES 2020", "PES 2019", "PES 2018", "PES 2017", "PES 2016", "PES 2013",
     "eFootball 2024", "Among Us", "Fall Guys", "Rocket League",
     "League of Legends", "Dota 2", "Portal 2", "Left 4 Dead 2",
-    "Resident Evil 4", "Resident Evil 4 (2005)", "God of War",
-    "Need for Speed Most Wanted", "NFS Underground 2",
-    "Call of Duty 4 Modern Warfare", "COD Black Ops 1", "COD MW2",
-    "Forza Horizon 5", "Elden Ring"
-]
-
-STORES = [
-    ("Fanatical", "https://www.fanatical.com/en/search?search="),
-    ("Humble", "https://www.humblebundle.com/store/search?search="),
-    ("GOG", "https://www.gog.com/en/games?query="),
-    ("Epic Games", "https://store.epicgames.com/en-US/browse?q="),
-    ("Steam", "https://store.steampowered.com/search/?term=")
+    "Resident Evil 4", "God of War", "Need for Speed Most Wanted",
+    "NFS Underground 2", "Call of Duty 4 Modern Warfare", "COD Black Ops 1",
+    "COD MW2", "Forza Horizon 5", "Elden Ring"
 ]
 
 FREE_GAMES = [
@@ -199,12 +190,35 @@ def get_youtube_id(game, cpu, ram):
         print("YT ERROR:", e)
     return None
 
-def build_store_links(game_name):
+def get_real_stores(game_name):
+    # Query RAWG to find the game's real store URLs
+    try:
+        s_url = f"https://api.rawg.io/api/games?key={API_KEY}&search={requests.utils.quote(game_name)}&page_size=1"
+        s_res = requests.get(s_url, timeout=10).json()
+        if s_res.get("results"):
+            slug = s_res["results"][0].get("slug")
+            d_url = f"https://api.rawg.io/api/games/{slug}?key={API_KEY}"
+            d_res = requests.get(d_url, timeout=10).json()
+            stores = d_res.get("stores", [])
+            links = []
+            for st in stores:
+                store_obj = st.get("store", {})
+                links.append({
+                    "name": store_obj.get("name", "Store"),
+                    "url": st.get("url", "")
+                })
+            if links:
+                return links
+    except Exception as e:
+        print("STORE ERROR:", e)
+
+    # Fallback: delisted / key stores for old games
     q = requests.utils.quote(game_name)
-    links = []
-    for name, base in STORES:
-        links.append({"name": name, "url": base + q})
-    return links
+    return [
+        {"name": "G2A (Key)", "url": f"https://www.g2a.com/search?query={q}"},
+        {"name": "Kinguin (Key)", "url": f"https://www.kinguin.net/catalogsearch/result/?q={q}"},
+        {"name": "CDKeys (Key)", "url": f"https://www.cdkeys.com/catalogsearch/result/?q={q}"}
+    ]
 
 @app.route("/", methods=["GET", "POST"])
 def index():
@@ -237,7 +251,7 @@ def index():
                     "name": gname,
                     "image": g.get("background_image", ""),
                     "rating": g.get("rating", "N/A"),
-                    "store_links": build_store_links(gname)
+                    "store_links": get_real_stores(gname)
                 })
     except Exception as e:
         print("RAWG ERROR:", e)
@@ -257,7 +271,7 @@ def index():
         yt_search_link = f"https://www.youtube.com/results?search_query={requests.utils.quote(query_text)}"
         youtube_id = get_youtube_id(game_name_input, cpu_input, ram)
 
-        store_links = build_store_links(game_name_input)
+        store_links = get_real_stores(game_name_input)
         log_event("check", game_name_input)
 
     return render_template(
