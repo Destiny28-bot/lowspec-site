@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <title>{{ game.name }} — Pixelport 👾</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Can your PC run {{ game.name }}? Check specs, FPS estimates, and best price.">
+  <meta name="description" content="Can your PC run {{ game.name }}? Check specs, FPS estimates, and download links.">
   <meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX">
   <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
   <style>
@@ -54,8 +54,8 @@
     .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 10px; flex-wrap: wrap; }
     .price-big { font-size: 22px; font-weight: 800; color: #fff; }
     .buy-btn { padding: 11px 18px; border-radius: 8px; background: #ffb3a1; color: #111; font-weight: 800; text-decoration: none; font-size: 13px; }
-    .fg-buy { background: #b91c1c; color: #fff; }
-    .fg-buy:hover { background: #991b1b; }
+    .dl-buy { background: #b91c1c; color: #fff; }
+    .dl-buy:hover { background: #991b1b; }
 
     .about-box { background: #101827; border: 1px solid #25324a; border-radius: 14px; padding: 20px; margin-top: 6px; }
     .about-box h3 { margin: 0 0 10px; color: #fff; font-size: 16px; }
@@ -77,49 +77,43 @@
     .fps-live { text-align: center; margin-top: 10px; font-size: 13px; color: #cfe0ff; }
     .fps-live b { font-size: 28px; color: #ff8575; display: block; }
 
-    .fitgirl-box {
+    .download-box {
       background: #150e12;
       border: 1px solid #4a1d26;
       border-radius: 14px;
       padding: 20px;
       margin: 20px 0;
     }
-    .fitgirl-head {
+    .download-head {
       display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 12px;
       padding-bottom: 14px; border-bottom: 1px solid #3a1620;
       margin-bottom: 14px;
     }
-    .fitgirl-head h3 { margin: 0 0 6px; font-size: 18px; color: #fff; }
-    .fg-sizes { display: flex; gap: 14px; font-size: 12px; color: #cfe0ff; flex-wrap: wrap; }
-    .fg-sizes b { color: #ff8575; }
-    .fg-open-btn {
-      padding: 10px 16px; border-radius: 8px;
-      background: #b91c1c; color: #fff;
-      font-weight: 800; font-size: 13px; text-decoration: none;
-    }
-    .fg-open-btn:hover { background: #991b1b; }
-    .fg-section { margin-top: 14px; }
-    .fg-section h4 { margin: 0 0 8px; font-size: 13px; color: #ffb3a1; text-transform: uppercase; letter-spacing: 0.5px; }
-    .fg-list { margin: 0 0 0 18px; padding: 0; font-size: 12px; color: #cfe0ff; line-height: 1.6; }
-    .fg-mirror-row {
+    .download-head h3 { margin: 0 0 6px; font-size: 18px; color: #fff; }
+    .dl-sizes { display: flex; gap: 14px; font-size: 12px; color: #cfe0ff; flex-wrap: wrap; }
+    .dl-sizes b { color: #ff8575; }
+    .dl-section { margin-top: 14px; }
+    .dl-section h4 { margin: 0 0 8px; font-size: 13px; color: #ffb3a1; text-transform: uppercase; letter-spacing: 0.5px; }
+    .dl-list { margin: 0 0 0 18px; padding: 0; font-size: 12px; color: #cfe0ff; line-height: 1.6; }
+    .dl-mirror-row {
       display: flex; align-items: center; gap: 10px;
       margin-bottom: 8px; flex-wrap: wrap;
     }
-    .fg-host { font-size: 12px; font-weight: 700; color: #fff; min-width: 120px; }
-    .fg-links { display: flex; gap: 6px; flex-wrap: wrap; }
-    .fg-mirror-link {
-      padding: 5px 10px; border-radius: 6px;
-      background: #2a1721; border: 1px solid #4a1d26;
-      color: #ffb3a1; font-size: 11px; font-weight: 700; text-decoration: none;
+    .dl-host { font-size: 12px; font-weight: 700; color: #fff; min-width: 130px; }
+    .dl-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    .dl-mirror-link {
+      padding: 6px 12px; border-radius: 6px;
+      background: #b91c1c; border: 1px solid #dc2626;
+      color: #fff; font-size: 11px; font-weight: 800; text-decoration: none;
     }
-    .fg-mirror-link:hover { background: #3a1c28; color: #fff; }
-    .fg-torrent-btn {
+    .dl-mirror-link:hover { background: #991b1b; color: #fff; }
+    .dl-torrent-btn {
       display: inline-block; padding: 9px 14px; border-radius: 8px;
       background: #1c2c47; border: 1px solid #30466c;
       color: #cfe0ff; font-weight: 700; font-size: 12px; text-decoration: none;
     }
-    .fg-torrent-btn:hover { background: #24395c; color: #fff; }
+    .dl-torrent-btn:hover { background: #24395c; color: #fff; }
 
     .footer { margin-top: 30px; padding-top: 16px; border-top: 1px solid #182338; font-size: 12px; color: #8fa3c2; }
     .socials a { color: #cfe0ff; text-decoration: none; font-weight: 700; margin-left: 12px; }
@@ -189,8 +183,8 @@
           {% for s in game.store_links %}
           <a class="buy-btn" href="{{ s.url }}" target="_blank">View on {{ s.name }}</a>
           {% endfor %}
-          {% if game.fitgirl_url %}
-          <a class="buy-btn fg-buy" href="{{ game.fitgirl_url }}" target="_blank">FitGirl Repack</a>
+          {% if game.download and game.download.found %}
+          <a class="buy-btn dl-buy" href="#download">Download</a>
           {% endif %}
         </div>
       </div>
@@ -248,39 +242,38 @@
     <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
   </div>
 
-  {% if game.fitgirl and game.fitgirl.found %}
-  <div class="fitgirl-box">
-    <div class="fitgirl-head">
+  {% if game.download and game.download.found %}
+  <div class="download-box" id="download">
+    <div class="download-head">
       <div>
-        <h3>🔥 FitGirl Repack</h3>
-        <div class="fg-sizes">
-          {% if game.fitgirl.repack_size %}<span><b>Repack:</b> {{ game.fitgirl.repack_size }}</span>{% endif %}
-          {% if game.fitgirl.original_size %}<span><b>Original:</b> {{ game.fitgirl.original_size }}</span>{% endif %}
+        <h3>⬇️ Download</h3>
+        <div class="dl-sizes">
+          {% if game.download.repack_size %}<span><b>Size:</b> {{ game.download.repack_size }}</span>{% endif %}
+          {% if game.download.original_size %}<span><b>Original:</b> {{ game.download.original_size }}</span>{% endif %}
         </div>
       </div>
-      <a class="fg-open-btn" href="{{ game.fitgirl.url }}" target="_blank">Open Repack Page ↗</a>
     </div>
 
-    {% if game.fitgirl.features %}
-    <div class="fg-section">
-      <h4>Repack Features</h4>
-      <ul class="fg-list">
-        {% for f in game.fitgirl.features %}
+    {% if game.download.features %}
+    <div class="dl-section">
+      <h4>Features</h4>
+      <ul class="dl-list">
+        {% for f in game.download.features %}
         <li>{{ f }}</li>
         {% endfor %}
       </ul>
     </div>
     {% endif %}
 
-    {% if game.fitgirl.mirrors %}
-    <div class="fg-section">
-      <h4>Download Mirrors</h4>
-      {% for m in game.fitgirl.mirrors %}
-      <div class="fg-mirror-row">
-        <span class="fg-host">{{ m.name }}</span>
-        <div class="fg-links">
+    {% if game.download.mirrors %}
+    <div class="dl-section">
+      <h4>Direct Download</h4>
+      {% for m in game.download.mirrors %}
+      <div class="dl-mirror-row">
+        <span class="dl-host">{{ m.name }}</span>
+        <div class="dl-links">
           {% for u in m.urls %}
-          <a class="fg-mirror-link" href="{{ u }}" target="_blank">Part {{ loop.index }}</a>
+          <a class="dl-mirror-link" href="{{ u }}" target="_blank" rel="noopener">Download Part {{ loop.index }}</a>
           {% endfor %}
         </div>
       </div>
@@ -288,9 +281,9 @@
     </div>
     {% endif %}
 
-    {% if game.fitgirl.torrent %}
-    <div class="fg-section">
-      <a class="fg-torrent-btn" href="{{ game.fitgirl.torrent }}" target="_blank">🧲 Torrent / Magnet</a>
+    {% if game.download.torrent %}
+    <div class="dl-section">
+      <a class="dl-torrent-btn" href="{{ game.download.torrent }}" target="_blank" rel="noopener">🧲 Torrent / Magnet</a>
     </div>
     {% endif %}
   </div>
@@ -360,7 +353,11 @@
   window.addEventListener('load', () => {
     const deckCheck = document.getElementById('deck-check');
     if (deckCheck && deckCheck.checked) toggleDeck(deckCheck);
+    if (window.location.hash === '#download') {
+      const el = document.getElementById('download');
+      if (el) setTimeout(() => el.scrollIntoView({ behavior: 'smooth', block: 'start' }), 400);
+    }
   });
 </script>
 </body>
-</html>
+</html>s
