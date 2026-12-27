@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request, jsonify, abort, redirect
 from urllib.parse import urlencode
-import requests, re, json, os, sqlite3, random, math, time
+import requests, re, json, os, sqlite3, random, math, time, html as _html
 
 app = Flask(__name__)
 API_KEY = os.environ.get("RAWG_KEY", "f02a7da04d6044b481bf8f2dd3cf8c7d")
@@ -420,6 +420,7 @@ def get_download_details(game_name):
                 items = re.findall(r'<li>(.*?)</li>', feat_match.group(1), re.DOTALL)
                 for it in items:
                     clean = re.sub(r'<[^>]+>', '', it)
+                    clean = _html.unescape(clean)
                     clean = re.sub(r'\s+', ' ', clean).strip()
                     if clean and len(clean) < 260:
                         features.append(clean)
