@@ -15,7 +15,7 @@
       background: radial-gradient(circle at top right, #17233d 0%, #0a0e17 55%, #06080d 100%);
       color: #e6edf7; min-height: 100vh;
     }
-    .wrap { max-width: 1200px; margin: 0 auto; padding: 0 28px 50px; }
+    .wrap { max-width: 1400px; margin: 0 auto; padding: 0 28px 50px; }
 
     .back-link { display: inline-block; margin: 20px 0 16px; color: #9fb0cc; text-decoration: none; font-size: 13px; font-weight: 600; }
     .back-link:hover { color: #ff8575; }
@@ -51,9 +51,11 @@
     .deck-toggle { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; padding: 9px 10px; background: #0a1220; border: 1px solid #22304a; border-radius: 7px; font-size: 12px; color: #cfe0ff; cursor: pointer; }
     .deck-toggle input { accent-color: #ff8575; width: auto; margin: 0; }
 
-    .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 10px; }
+    .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; gap: 10px; flex-wrap: wrap; }
     .price-big { font-size: 22px; font-weight: 800; color: #fff; }
     .buy-btn { padding: 11px 18px; border-radius: 8px; background: #ffb3a1; color: #111; font-weight: 800; text-decoration: none; font-size: 13px; }
+    .fg-buy { background: #b91c1c; color: #fff; }
+    .fg-buy:hover { background: #991b1b; }
 
     .about-box { background: #101827; border: 1px solid #25324a; border-radius: 14px; padding: 20px; margin-top: 6px; }
     .about-box h3 { margin: 0 0 10px; color: #fff; font-size: 16px; }
@@ -139,9 +141,14 @@
 
       <div class="price-row">
         <div class="price-big">{{ game.price }}</div>
-        {% for s in game.store_links %}
-        <a class="buy-btn" href="{{ s.url }}" target="_blank">View on {{ s.name }}</a>
-        {% endfor %}
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          {% for s in game.store_links %}
+          <a class="buy-btn" href="{{ s.url }}" target="_blank">View on {{ s.name }}</a>
+          {% endfor %}
+          {% if game.fitgirl_url %}
+          <a class="buy-btn fg-buy" href="{{ game.fitgirl_url }}" target="_blank">FitGirl Repack</a>
+          {% endif %}
+        </div>
       </div>
     </div>
   </div>
