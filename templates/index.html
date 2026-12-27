@@ -12,13 +12,37 @@
       background: #0f0f14;
       color: #eee;
     }
-    h1 { margin: 0 0 18px; font-size: 28px; color: #fff; }
+    h1 { margin: 0 0 14px; font-size: 26px; color: #fff; }
+
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+    .tab-btn {
+      flex: 1;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #2c2c3c;
+      background: #1a1a24;
+      color: #ccc;
+      font-weight: 700;
+      font-size: 14px;
+      cursor: pointer;
+    }
+    .tab-btn.active {
+      background: #e50914;
+      color: #fff;
+      border-color: #e50914;
+    }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
 
     .preview-box {
       background: #1a1a24;
       border-radius: 10px;
       padding: 16px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
       border: 1px solid #2c2c3c;
     }
     .preview-box h2 {
@@ -27,32 +51,26 @@
       color: #ff4d5a;
     }
     .preview-placeholder {
-      padding: 45px 10px;
+      padding: 40px 10px;
       text-align: center;
       color: #cfcfdc;
       font-weight: 700;
-      font-size: 16px;
+      font-size: 15px;
     }
 
     .step-box {
       background: #1a1a24;
       padding: 14px 16px;
       border-radius: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 10px;
       border: 1px solid #2c2c3c;
     }
     .step-box h3 {
       margin: 0 0 6px;
-      font-size: 13px;
+      font-size: 12px;
       color: #b8b8c8;
       text-transform: uppercase;
       letter-spacing: 0.6px;
-    }
-    .step-box small {
-      display: block;
-      color: #aaa;
-      margin-bottom: 6px;
-      font-size: 12px;
     }
     .step-box input, .step-box select {
       width: 100%;
@@ -67,11 +85,11 @@
     .autofill-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 10px;
+      margin-bottom: 12px;
     }
     .autofill-btn, .manual-btn {
       flex: 1;
-      padding: 12px;
+      padding: 11px;
       border-radius: 8px;
       border: 1px solid #2c2c3c;
       background: #1a1a24;
@@ -85,7 +103,7 @@
     .detected-info {
       font-size: 12px;
       color: #9aa7bd;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       background: #141420;
       padding: 8px 12px;
       border-radius: 8px;
@@ -95,113 +113,95 @@
 
     .check-btn {
       width: 100%;
-      padding: 15px;
+      padding: 14px;
       border-radius: 10px;
       border: none;
       background: #e50914;
       color: #fff;
       font-weight: 800;
       font-size: 15px;
-      letter-spacing: 0.8px;
       cursor: pointer;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
-    .check-btn:hover { background: #ff1e29; }
-
     .result-box {
       background: #1a1a24;
       border-left: 5px solid #4ade80;
-      padding: 14px 16px;
+      padding: 14px;
       border-radius: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-size: 14px;
     }
     .roast-box {
       background: #221518;
       border-left: 5px solid #ff4d5a;
-      padding: 14px 16px;
+      padding: 14px;
       border-radius: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 12px;
       font-size: 14px;
       color: #ffd6da;
       cursor: pointer;
     }
     .tutorial {
       background: #1a1a24;
-      padding: 14px 16px;
+      padding: 12px 14px;
       border-radius: 10px;
-      margin-bottom: 20px;
-      font-size: 14px;
+      margin-bottom: 14px;
+      font-size: 13px;
       color: #cfcfdc;
       border: 1px solid #2c2c3c;
     }
 
     .store-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(120px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
       gap: 8px;
-      margin-bottom: 14px;
     }
     .store-btn {
       display: block;
       text-align: center;
-      padding: 10px;
+      padding: 9px;
       border-radius: 8px;
       background: #1f2937;
       color: #fff;
       text-decoration: none;
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 600;
       border: 1px solid #374151;
     }
-    .store-btn:hover { background: #374151; }
 
-    .free-section {
-      background: #1a1a24;
-      border: 1px solid #2c2c3c;
-      border-radius: 12px;
-      padding: 16px;
-      margin-bottom: 20px;
-    }
-    .free-section h2 {
-      margin: 0 0 12px;
-      font-size: 16px;
-      color: #4ade80;
-    }
-    .free-grid {
+    .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
       gap: 14px;
     }
-    .free-card {
-      background: #12121a;
+    .card {
+      background: #1a1a24;
       border-radius: 10px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
-      border: 1px solid #262638;
     }
-    .free-card img { width: 100%; height: 110px; object-fit: cover; background: #222; }
-    .free-card h3 { font-size: 14px; margin: 8px 10px 4px; color: #fff; }
-    .free-card small { font-size: 11px; color: #4ade80; margin: 0 10px 6px; }
-    .free-card p { font-size: 11px; color: #aaa; margin: 0 10px 8px; }
-    .free-btn {
+    .card img { width: 100%; height: 120px; object-fit: cover; background: #222; }
+    .card h3 { font-size: 14px; margin: 10px; color: #fff; }
+    .card p { font-size: 13px; color: #4ade80; margin: 0 10px 10px; font-weight: bold; }
+    .btn {
       display: block;
       text-align: center;
-      background: #16a34a;
+      background: #e50914;
       color: #fff;
-      padding: 8px;
+      padding: 9px;
       text-decoration: none;
       font-size: 12px;
-      font-weight: 700;
       margin-top: auto;
+      font-weight: 600;
     }
-    .free-btn:hover { background: #22c55e; }
+
+    .free-card .btn { background: #16a34a; }
 
     .search-row {
       display: flex;
       gap: 8px;
-      margin-bottom: 18px;
+      margin-bottom: 16px;
     }
     .search-row input {
       flex: 1;
@@ -221,40 +221,11 @@
       font-weight: bold;
     }
 
-    .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
-      gap: 16px;
-    }
-    .card {
-      background: #1a1a24;
-      border-radius: 10px;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-    }
-    .card img { width: 100%; height: 130px; object-fit: cover; }
-    .card h3 { font-size: 15px; margin: 10px; color: #fff; }
-    .card p { font-size: 14px; color: #4ade80; margin: 0 10px 10px; font-weight: bold; }
-    .btn {
-      display: block;
-      text-align: center;
-      background: #e50914;
-      color: #fff;
-      padding: 10px;
-      text-decoration: none;
-      font-size: 13px;
-      margin-top: auto;
-      font-weight: 600;
-    }
-
     @media (max-width: 600px) {
       body { padding: 12px; }
       h1 { font-size: 22px; }
-      .step-box { padding: 12px; }
-      .preview-box { padding: 12px; }
-      .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
-      .card img { height: 100px; }
+      .grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+      .card img { height: 95px; }
       iframe { height: 190px !important; }
     }
   </style>
@@ -262,141 +233,150 @@
 <body>
   <h1>🎮 LowSpec Game Vault</h1>
 
-  <div class="preview-box">
-    <h2>Pick a game</h2>
-    {% if result %}
-      {% if youtube_id %}
-      <iframe width="100%" height="230"
-        src="https://www.youtube.com/embed/{{ youtube_id }}"
-        title="Gameplay preview"
-        frameborder="0"
-        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-        allowfullscreen
-        style="border-radius:8px; margin-bottom:12px;">
-      </iframe>
-      {% elif yt_search_link %}
-      <div style="margin-bottom:10px;">
-        <a href="{{ yt_search_link }}" target="_blank" style="color:#4ade80; font-weight:bold;">
-          ▶ Watch Gameplay on YouTube
-        </a>
-      </div>
-      {% endif %}
-
-      <div class="result-box" style="margin-bottom:10px;">
-        <strong>{{ selected_game }} — {{ result.verdict }}</strong><br>
-        Recommended: <strong>{{ result.settings }}</strong><br>
-        {{ result.preview_text }}
-      </div>
-
-      {% if roast %}
-      <div class="roast-box" data-roast="{{ roast }}" data-verdict="{{ result.verdict }}" style="margin-bottom:10px;">
-        🔥 {{ roast }}
-      </div>
-      {% endif %}
-
-      <div class="tutorial" style="margin-bottom:10px;">
-        📥 <strong>How to Download:</strong> Pick a store below or search the game at the bottom → click <em>Get / Download</em>.
-      </div>
-
-      <div class="store-grid">
-        {% for s in store_links %}
-        <a class="store-btn" href="{{ s.url }}" target="_blank" onclick="trackStore('{{ s.name }}', '{{ selected_game }}')">
-          {{ s.name }}
-        </a>
-        {% endfor %}
-      </div>
-    {% else %}
-      <div class="preview-placeholder">Gameplay preview appears here.</div>
-    {% endif %}
+  <div class="tabs">
+    <button class="tab-btn active" onclick="showTab('checker', this)">🎮 Checker</button>
+    <button class="tab-btn" onclick="showTab('free', this)">🆓 Free Games</button>
+    <button class="tab-btn" onclick="showTab('search', this)">🔍 Search</button>
   </div>
 
-  <!-- FREE GAMES SECTION -->
-  <div class="free-section">
-    <h2>🆓 Free PC Games (Download Without Paying)</h2>
-    <div class="free-grid">
+  <!-- TAB 1: CHECKER -->
+  <div id="tab-checker" class="tab-panel active">
+    <div class="preview-box">
+      <h2>Gameplay Preview</h2>
+      {% if result %}
+        {% if youtube_id %}
+        <iframe width="100%" height="220"
+          src="https://www.youtube.com/embed/{{ youtube_id }}"
+          title="Gameplay preview"
+          frameborder="0"
+          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+          allowfullscreen
+          style="border-radius:8px; margin-bottom:10px;">
+        </iframe>
+        {% elif yt_search_link %}
+        <div style="margin-bottom:10px;">
+          <a href="{{ yt_search_link }}" target="_blank" style="color:#4ade80; font-weight:bold;">
+            ▶ Watch Gameplay on YouTube
+          </a>
+        </div>
+        {% endif %}
+
+        <div class="result-box">
+          <strong>{{ selected_game }} — {{ result.verdict }}</strong><br>
+          Recommended: <strong>{{ result.settings }}</strong><br>
+          {{ result.preview_text }}
+        </div>
+
+        {% if roast %}
+        <div class="roast-box" data-roast="{{ roast }}" data-verdict="{{ result.verdict }}">
+          🔥 {{ roast }}
+        </div>
+        {% endif %}
+
+        <div class="tutorial" style="margin-top:10px;">
+          📥 <strong>How to Download:</strong> Pick a store below → click <em>Get / Download</em>.
+        </div>
+
+        <div class="store-grid">
+          {% for s in store_links %}
+          <a class="store-btn" href="{{ s.url }}" target="_blank" onclick="trackStore('{{ s.name }}', '{{ selected_game }}')">
+            {{ s.name }}
+          </a>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="preview-placeholder">Pick a game below and click CHECK PERFORMANCE.</div>
+      {% endif %}
+    </div>
+
+    <div class="autofill-row">
+      <button type="button" class="autofill-btn" onclick="autoFillPC()">⚡ Auto-Fill My PC (approx)</button>
+      <button type="button" class="manual-btn" onclick="manualFillPC()">✍️ Manual Fill</button>
+    </div>
+
+    <div id="detected-info" class="detected-info"></div>
+
+    <form method="POST">
+      <div class="step-box">
+        <h3>1 · Game</h3>
+        <input name="game" list="game-list" value="{{ game_value }}" placeholder="Type game name..." required>
+        <datalist id="game-list">
+          {% for g in game_list %}
+          <option value="{{ g }}"></option>
+          {% endfor %}
+        </datalist>
+      </div>
+
+      <div class="step-box">
+        <h3>2 · CPU</h3>
+        <input id="cpu-input" name="cpu" list="cpu-list" value="{{ cpu_value }}" placeholder="Type CPU..." required>
+        <datalist id="cpu-list">
+          {% for c in cpus %}
+          <option value="{{ c }}"></option>
+          {% endfor %}
+        </datalist>
+      </div>
+
+      <div class="step-box">
+        <h3>3 · GPU</h3>
+        <input id="gpu-input" name="gpu" list="gpu-list" value="{{ gpu_value }}" placeholder="Type GPU..." required>
+        <datalist id="gpu-list">
+          {% for g in gpus %}
+          <option value="{{ g }}"></option>
+          {% endfor %}
+        </datalist>
+      </div>
+
+      <div class="step-box">
+        <h3>4 · RAM</h3>
+        <select id="ram-select" name="ram" required>
+          <option value="">Select RAM...</option>
+          <option value="2" {% if ram_value == '2' %}selected{% endif %}>2 GB</option>
+          <option value="4" {% if ram_value == '4' %}selected{% endif %}>4 GB</option>
+          <option value="8" {% if ram_value == '8' %}selected{% endif %}>8 GB</option>
+          <option value="16" {% if ram_value == '16' %}selected{% endif %}>16 GB</option>
+          <option value="32" {% if ram_value == '32' %}selected{% endif %}>32 GB</option>
+        </select>
+      </div>
+
+      <button class="check-btn" type="submit">CHECK PERFORMANCE</button>
+    </form>
+  </div>
+
+  <!-- TAB 2: FREE GAMES -->
+  <div id="tab-free" class="tab-panel">
+    <div class="tutorial" style="margin-bottom:14px;">
+      🆓 <strong>100% Free PC Games</strong> — official open-source & free-to-play downloads. No payment needed.
+    </div>
+    <div class="grid">
       {% for fg in free_games %}
-      <div class="free-card">
+      <div class="card free-card">
         <img src="{{ fg.image }}" alt="">
         <h3>{{ fg.name }}</h3>
-        <small>{{ fg.tag }}</small>
-        <p>{{ fg.note }}</p>
-        <a class="free-btn" href="{{ fg.url }}" target="_blank">Free Download</a>
+        <p>{{ fg.tag }}</p>
+        <a class="btn" href="{{ fg.url }}" target="_blank">Free Download</a>
       </div>
       {% endfor %}
     </div>
   </div>
 
-  <div class="autofill-row">
-    <button type="button" class="autofill-btn" onclick="autoFillPC()">⚡ Auto-Fill My PC (approx)</button>
-    <button type="button" class="manual-btn" onclick="manualFillPC()">✍️ Manual Fill</button>
-  </div>
+  <!-- TAB 3: SEARCH -->
+  <div id="tab-search" class="tab-panel">
+    <form class="search-row" method="GET">
+      <input name="q" value="{{ query }}" placeholder="Search PC games...">
+      <button type="submit">Search</button>
+    </form>
 
-  <div id="detected-info" class="detected-info"></div>
-
-  <form method="POST">
-    <div class="step-box">
-      <h3>1 · Search a game</h3>
-      <small>Search a game</small>
-      <input name="game" list="game-list" value="{{ game_value }}" placeholder="Start typing..." required>
-      <datalist id="game-list">
-        {% for g in game_list %}
-        <option value="{{ g }}"></option>
-        {% endfor %}
-      </datalist>
+    <div class="grid">
+      {% for g in games %}
+      <div class="card">
+        <img src="{{ g.image }}" alt="">
+        <h3>{{ g.name }}</h3>
+        <p>⭐ {{ g.rating }}</p>
+        <a class="btn" href="{{ g.url }}" target="_blank">Get / Download</a>
+      </div>
+      {% endfor %}
     </div>
-
-    <div class="step-box">
-      <h3>2 · CPU</h3>
-      <small>Search your CPU (pick exact model)</small>
-      <input id="cpu-input" name="cpu" list="cpu-list" value="{{ cpu_value }}" placeholder="Start typing..." required>
-      <datalist id="cpu-list">
-        {% for c in cpus %}
-        <option value="{{ c }}"></option>
-        {% endfor %}
-      </datalist>
-    </div>
-
-    <div class="step-box">
-      <h3>3 · GPU</h3>
-      <small>Search your GPU</small>
-      <input id="gpu-input" name="gpu" list="gpu-list" value="{{ gpu_value }}" placeholder="Start typing..." required>
-      <datalist id="gpu-list">
-        {% for g in gpus %}
-        <option value="{{ g }}"></option>
-        {% endfor %}
-      </datalist>
-    </div>
-
-    <div class="step-box">
-      <h3>4 · RAM</h3>
-      <small>How much RAM?</small>
-      <select id="ram-select" name="ram" required>
-        <option value="">Select RAM...</option>
-        <option value="2" {% if ram_value == '2' %}selected{% endif %}>2 GB</option>
-        <option value="4" {% if ram_value == '4' %}selected{% endif %}>4 GB</option>
-        <option value="8" {% if ram_value == '8' %}selected{% endif %}>8 GB</option>
-        <option value="16" {% if ram_value == '16' %}selected{% endif %}>16 GB</option>
-        <option value="32" {% if ram_value == '32' %}selected{% endif %}>32 GB</option>
-      </select>
-    </div>
-
-    <button class="check-btn" type="submit">CHECK PERFORMANCE</button>
-  </form>
-
-  <form class="search-row" method="GET">
-    <input name="q" value="{{ query }}" placeholder="Search PC games...">
-    <button type="submit">Search</button>
-  </form>
-
-  <div class="grid">
-    {% for g in games %}
-    <div class="card">
-      <img src="{{ g.image }}" alt="">
-      <h3>{{ g.name }}</h3>
-      <p>⭐ {{ g.rating }}</p>
-      <a class="btn" href="{{ g.url }}" target="_blank">Get / Download</a>
-    </div>
-    {% endfor %}
   </div>
 
   <script>
@@ -405,6 +385,13 @@
     if ('speechSynthesis' in window) {
       window.speechSynthesis.onvoiceschanged = loadVoices;
       loadVoices();
+    }
+
+    function showTab(name, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('tab-' + name).classList.add('active');
+      btn.classList.add('active');
     }
 
     function trackStore(store, game) {
@@ -418,8 +405,8 @@
     function pickVoice(gender) {
       if (!voices.length) loadVoices();
       const vlist = voices.length ? voices : window.speechSynthesis.getVoices();
-      const femaleRx = /zira|aria|jenny|michelle|samantha|victoria|female|google us english/i;
-      const maleRx = /david|mark|guy|alex|daniel|george|male|google uk english male/i;
+      const femaleRx = /zira|aria|jenny|michelle|samantha|victoria|female/i;
+      const maleRx = /david|mark|guy|alex|daniel|george|male/i;
       const f = vlist.find(v => femaleRx.test(v.name));
       const m = vlist.find(v => maleRx.test(v.name));
       if (gender === 'female') return f || vlist.find(v => /en/i.test(v.lang)) || vlist[0] || null;
@@ -432,17 +419,11 @@
       const utter = new SpeechSynthesisUtterance(text);
       utter.lang = 'en-US';
       if (verdict.includes("HARD TO RUN")) {
-        utter.pitch = 1.45;
-        utter.rate = 1.2;
-        utter.voice = pickVoice('female');
+        utter.pitch = 1.45; utter.rate = 1.2; utter.voice = pickVoice('female');
       } else if (verdict.includes("PLAYABLE")) {
-        utter.pitch = 0.9;
-        utter.rate = 1.1;
-        utter.voice = pickVoice('male');
+        utter.pitch = 0.9; utter.rate = 1.1; utter.voice = pickVoice('male');
       } else {
-        utter.pitch = 1.3;
-        utter.rate = 1.05;
-        utter.voice = pickVoice('female');
+        utter.pitch = 1.3; utter.rate = 1.05; utter.voice = pickVoice('female');
       }
       window.speechSynthesis.speak(utter);
     }
@@ -525,13 +506,13 @@
 
       const info = document.getElementById("detected-info");
       info.style.display = "block";
-      info.innerHTML = `Detected: <strong>${os}</strong> · ${cores} threads · Screen ${screenRes} · Est. RAM ${mem >= 8 ? "8+ GB" : mem + " GB"} · GPU: ${rawRenderer || "hidden"}.<br>⚠️ Browsers hide exact CPU model—click CPU box and pick exact model.`;
+      info.innerHTML = `Detected: <strong>${os}</strong> · ${cores} threads · Screen ${screenRes} · Est. RAM ${mem >= 8 ? "8+ GB" : mem + " GB"} · GPU: ${rawRenderer || "hidden"}.`;
     }
 
     function manualFillPC() {
       const cpuInput = document.getElementById("cpu-input");
       cpuInput.value = "";
-      cpuInput.placeholder = "Start typing...";
+      cpuInput.placeholder = "Type CPU...";
       document.getElementById("gpu-input").value = "";
       document.getElementById("ram-select").value = "";
       document.getElementById("detected-info").style.display = "none";
