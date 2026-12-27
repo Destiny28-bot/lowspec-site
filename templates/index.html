@@ -5,8 +5,6 @@
   <title>Pixelport 👾 — Find Games Your PC Can Actually Run</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="Pixelport checks if your PC can run any Steam game. FPS estimates, upgrade advice, and roasts for your potato build.">
-  <meta name="google-adsense-account" content="ca-pub-XXXXXXXXXXXXXXXX">
-  <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-XXXXXXXXXXXXXXXX" crossorigin="anonymous"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -89,9 +87,14 @@
     .search-inline button { padding: 10px 16px; border-radius: 8px; border: none; background: #ffb3a1; color: #111; font-weight: 700; cursor: pointer; }
 
     .tabs-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #22304a; padding-bottom: 10px; margin-bottom: 14px; }
-    .left-tabs { display: flex; gap: 16px; font-size: 14px; }
-    .left-tabs a { color: #b9cae3; text-decoration: none; font-weight: 600; }
-    .left-tabs a.active { color: #ff8575; border-bottom: 2px solid #ff8575; padding-bottom: 8px; }
+    .left-tabs { display: flex; gap: 16px; font-size: 14px; align-items: center; flex-wrap: wrap; }
+    .left-tabs a.tab-link { color: #b9cae3; text-decoration: none; font-weight: 600; }
+    .left-tabs a.tab-link.active { color: #ff8575; border-bottom: 2px solid #ff8575; padding-bottom: 8px; }
+    .tab-search { display: flex; gap: 4px; margin-left: 10px; }
+    .tab-search input { padding: 7px 10px; border-radius: 7px; border: 1px solid #2b3a56; background: #0b1322; color: #fff; font-size: 12px; width: 170px; }
+    .tab-search button { padding: 7px 11px; border-radius: 7px; border: none; background: #1c2c47; color: #cfe0ff; font-weight: 700; cursor: pointer; font-size: 12px; }
+    .tab-search button:hover { background: #24395c; color: #fff; }
+
     .sort-row { display: flex; align-items: center; gap: 10px; font-size: 12px; flex-wrap: wrap; }
     .sort-row span { color: #8fa3c2; }
     .sort-row a { color: #9fb0cc; text-decoration: none; font-weight: 600; padding: 5px 10px; border-radius: 14px; }
@@ -126,8 +129,6 @@
     .page-center form { display: flex; gap: 6px; align-items: center; }
     .page-center input { width: 54px; padding: 7px; border-radius: 6px; border: 1px solid #2b3a56; background: #0b1322; color: #fff; text-align: center; }
     .page-center button { padding: 7px 12px; border-radius: 6px; border: 1px solid #2b3a56; background: #1c2c47; color: #fff; cursor: pointer; font-weight: 600; }
-
-    .ad-slot { margin: 18px 0; padding: 12px; background: #0b1322; border: 1px dashed #22304a; border-radius: 10px; text-align: center; min-height: 90px; color: #5f7395; font-size: 11px; }
 
     .footer { margin-top: 34px; padding-top: 20px; border-top: 1px solid #182338; font-size: 12px; color: #8fa3c2; }
     .footer-guides { line-height: 2; margin-bottom: 10px; }
@@ -269,11 +270,6 @@
     </div>
   </div>
 
-  <div class="ad-slot">
-    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="1111111111" data-ad-format="auto" data-full-width-responsive="true"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
-  </div>
-
   {% if result %}
   <div class="preview-box">
     {% if youtube_id %}
@@ -329,7 +325,7 @@
 
     <div class="store-grid">
       {% for s in store_links %}
-      <a class="store-btn" href="{{ s.url }}" target="_blank" onclick="trackStore('{{ s.name }}','{{ selected_game | e }}')">Buy on {{ s.name }}</a>
+      <a class="store-btn" href="{{ s.url }}" target="_blank" onclick="trackStore('{{ s.name }}','{{ selected_game | e }}')">Steam</a>
       {% endfor %}
     </div>
   </div>
@@ -340,17 +336,24 @@
       <h2>Browse games</h2>
       <small style="color:#8fa3c2;">{{ total_count }} games</small>
     </div>
-    <form class="search-inline" method="GET">
-      <input name="q" value="{{ query }}" placeholder="Find a game by title">
-      <button type="submit">Search</button>
-    </form>
   </div>
 
   <div class="tabs-row">
     <div class="left-tabs">
-      <a href="/?tab=all&sort={{ sort }}&genre={{ genre }}" class="{% if tab == 'all' %}active{% endif %}">All games</a>
-      <a href="/?tab=free&sort={{ sort }}&genre={{ genre }}" class="{% if tab == 'free' %}active{% endif %}">Free games</a>
-      <a href="/?tab=indie&sort={{ sort }}&genre={{ genre }}" class="{% if tab == 'indie' %}active{% endif %}">Indie</a>
+      <a class="tab-link {% if tab == 'paid' %}active{% endif %}"
+         href="/?tab=paid&sort={{ sort }}&genre={{ genre }}">All games (Paid)</a>
+
+      <a class="tab-link {% if tab == 'free' %}active{% endif %}"
+         href="/?tab=free&sort={{ sort }}&genre={{ genre }}">Free games</a>
+      <form class="tab-search" method="GET" action="/">
+        <input type="hidden" name="tab" value="{{ tab }}">
+        <input type="hidden" name="sort" value="{{ sort }}">
+        <input type="hidden" name="genre" value="{{ genre }}">
+        <input name="q" value="{{ query }}" placeholder="Search {{ tab }} games...">
+        <button type="submit">Search</button>
+      </form>
+      <a class="tab-link {% if tab == 'indie' %}active{% endif %}"
+         href="/?tab=indie&sort={{ sort }}&genre={{ genre }}">Indie</a>
     </div>
     <div class="sort-row">
       <span>Sort:</span>
@@ -385,22 +388,20 @@
           <div class="reviews-count">{{ g.reviews }} reviews</div>
           <p class="card-genres">{{ g.genres }}</p>
           <div class="card-links">
-            {% for s in g.store_links %}
-            <a class="card-link" href="{{ s.url }}" target="_blank"
-               onclick="event.stopPropagation();trackStore('{{ s.name }}','{{ g.name | e }}')">{{ s.name }}</a>
+            {% for l in g.card_links %}
+              {% if l.is_dl %}
+              <a class="card-link dl-link" href="{{ l.url }}"
+                 onclick="event.stopPropagation();">{{ l.name }}</a>
+              {% else %}
+              <a class="card-link" href="{{ l.url }}" target="_blank"
+                 onclick="event.stopPropagation();trackStore('{{ l.name }}','{{ g.name | e }}')">{{ l.name }}</a>
+              {% endif %}
             {% endfor %}
-            <a class="card-link dl-link" href="{{ g.download_url }}"
-               onclick="event.stopPropagation();">Download</a>
           </div>
         </div>
       </a>
     </div>
     {% endfor %}
-  </div>
-
-  <div class="ad-slot">
-    <ins class="adsbygoogle" style="display:block" data-ad-client="ca-pub-XXXXXXXXXXXXXXXX" data-ad-slot="2222222222" data-ad-format="auto" data-full-width-responsive="true"></ins>
-    <script>(adsbygoogle = window.adsbygoogle || []).push({});</script>
   </div>
 
   <div class="pagination">
