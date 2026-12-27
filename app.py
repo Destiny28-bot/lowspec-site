@@ -36,20 +36,26 @@ GPU_LIST = [
 ]
 
 GAME_LIST = [
-    "GTA V", "GTA San Andreas", "GTA Vice City", "Minecraft", "Roblox",
-    "Valorant", "Fortnite", "PUBG", "Counter-Strike 2", "CS:GO",
-    "The Witcher 3", "Cyberpunk 2077", "Red Dead Redemption 2",
-    "EA Sports FC 24", "FIFA 23", "eFootball 2024", "PES 2017",
-    "Among Us", "Fall Guys", "Rocket League", "League of Legends",
-    "Dota 2", "Portal 2", "Left 4 Dead 2", "Resident Evil 4",
-    "God of War", "Free Fire", "Forza Horizon 5", "Elden Ring"
+    "GTA V", "GTA IV", "GTA III", "GTA San Andreas", "GTA Vice City",
+    "Minecraft", "Roblox", "Valorant", "Fortnite", "PUBG",
+    "Counter-Strike 2", "CS:GO", "The Witcher 3", "Cyberpunk 2077",
+    "Red Dead Redemption 2", "EA Sports FC 24", "FIFA 23",
+    "FIFA 19", "FIFA 18", "FIFA 17", "FIFA 14", "FIFA 07",
+    "PES 2020", "PES 2019", "PES 2018", "PES 2017", "PES 2016", "PES 2013",
+    "eFootball 2024", "Among Us", "Fall Guys", "Rocket League",
+    "League of Legends", "Dota 2", "Portal 2", "Left 4 Dead 2",
+    "Resident Evil 4", "Resident Evil 4 (2005)", "God of War",
+    "Need for Speed Most Wanted", "NFS Underground 2",
+    "Call of Duty 4 Modern Warfare", "COD Black Ops 1", "COD MW2",
+    "Forza Horizon 5", "Elden Ring"
 ]
 
 STORES = [
     ("Fanatical", "https://www.fanatical.com/en/search?search="),
     ("Humble", "https://www.humblebundle.com/store/search?search="),
     ("GOG", "https://www.gog.com/en/games?query="),
-    ("Epic Games", "https://store.epicgames.com/en-US/browse?q=")
+    ("Epic Games", "https://store.epicgames.com/en-US/browse?q="),
+    ("Steam", "https://store.steampowered.com/search/?term=")
 ]
 
 FREE_GAMES = [
@@ -198,8 +204,6 @@ def build_store_links(game_name):
     links = []
     for name, base in STORES:
         links.append({"name": name, "url": base + q})
-    # direct Steam page search fallback too (no commission, but useful)
-    links.append({"name": "Steam", "url": f"https://store.steampowered.com/search/?term={q}"})
     return links
 
 @app.route("/", methods=["GET", "POST"])
