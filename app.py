@@ -87,16 +87,7 @@ SORTS = [
     ("hidden", "Hidden Gems")
 ]
 
-STORE_PRIORITY = ["Fanatical", "Humble", "G2A", "Steam"]
 DECK_SPECS = {"cpu": "Steam Deck APU", "gpu": "Steam Deck RDNA2", "ram": 16}
-
-STORE_ID_MAP = {
-    1: ("Steam", "https://store.steampowered.com/"),
-    2: ("Xbox", "https://www.xbox.com/"),
-    3: ("PlayStation", "https://store.playstation.com/"),
-    5: ("GOG", "https://www.gog.com/"),
-    11: ("Epic", "https://store.epicgames.com/"),
-}
 
 def init_db():
     conn = sqlite3.connect("clicks.db", timeout=10)
@@ -321,9 +312,12 @@ def get_cheapshark_price_map():
         return {}
     return cached("cs_prices", 600, _fn)
 
-def match_price(game_name, price_map, tags):
+def is_free_game(game_name, tags):
     tag_names = " ".join([t.get("name", "").lower() for t in (tags or [])])
-    if "free to play" in tag_names or "free-to-play" in tag_names:
+    return ("free to play" in tag_names or "free-to-play" in tag_names)
+
+def match_price(game_name, price_map, tags):
+    if is_free_game(game_name, tags):
         return "Free"
     low = game_name.lower()
     if low in price_map:
@@ -334,48 +328,10 @@ def match_price(game_name, price_map, tags):
             return "Free" if float(v) == 0 else f"${v}"
     return "Check price"
 
-def get_real_stores(game_name):
-    def _fn():
-        try:
-            s_url = f"https://api.rawg.io/api/games?key={API_KEY}&search={requests.utils.quote(game_name)}&page_size=1"
-            s_res = requests.get(s_url, timeout=6).json()
-            if s_res.get("results"):
-                g = s_res["results"][0]
-                links = []
-                for st in (g.get("stores") or []):
-                    sid = st.get("store", {}).get("id")
-                    sname = st.get("store", {}).get("name", "Store")
-                    if sid in STORE_ID_MAP:
-                        links.append({"name": STORE_ID_MAP[sid][0], "url": STORE_ID_MAP[sid][1]})
-                    else:
-                        links.append({"name": sname, "url": f"https://rawg.io/stores/{sid}"})
-                if links:
-                    return links
-        except Exception as e:
-            print("STORE ERROR:", e)
-        return []
-    return cached(f"stores:{game_name.lower()}", 3600, _fn)
-
-def pick_best_store(links):
-    if not links:
-        return [{"name": "Steam", "url": "https://store.steampowered.com/"}]
-    for pref in STORE_PRIORITY:
-        for l in links:
-            if pref.lower() in l["name"].lower():
-                return [l]
-    return [links[0]]
-
-def build_store_links_fast(game_name):
-    qg = requests.utils.quote(game_name)
-    return [
-        {"name": "Fanatical", "url": f"https://www.fanatical.com/en/search?search={qg}"},
-        {"name": "Humble", "url": f"https://www.humblebundle.com/store/search?search={qg}"},
-        {"name": "G2A", "url": f"https://www.g2a.com/search?query={qg}"},
-        {"name": "Steam", "url": f"https://store.steampowered.com/search/?term={qg}"},
-    ]
+def steam_search_url(game_name):
+    return f"https://store.steampowered.com/search/?term={requests.utils.quote(game_name)}"
 
 def get_download_details(game_name):
-    """Pull repack metadata + mirror links from API."""
     def _fn():
         empty = {"found": False, "repack_size": None, "original_size": None, "features": [], "mirrors": [], "torrent": None}
         q = requests.utils.quote(game_name.strip())
@@ -468,7 +424,9 @@ def index():
     log_event("view", "homepage")
 
     q = request.args.get("q", "").strip()
-    tab = request.args.get("tab", "all").strip()
+    tab = request.args.get("tab", "paid").strip()
+    if tab not in ("paid", "free", "indie"):
+        tab = "paid"
     genre = request.args.get("genre", "").strip()
     sort = request.args.get("sort", "best").strip()
     try:
@@ -501,6 +459,7 @@ def index():
         url += "&tags=free-to-play"
     elif tab == "indie":
         url += "&genres=indie"
+
     if genre:
         url += f"&genres={genre}"
 
@@ -521,9 +480,18 @@ def index():
             total_pages = max(1, math.ceil(total_count / page_size))
             for g in (res.get("results") or []):
                 gname = g.get("name", "Unknown")
-                fast_links = build_store_links_fast(gname)
-                best_one = pick_best_store(fast_links)
-                price_str = match_price(gname, price_map, g.get("tags") or [])
+                tags = g.get("tags") or []
+                free_flag = is_free_game(gname, tags)
+                price_str = match_price(gname, price_map, tags)
+                steam_url = steam_search_url(gname)
+
+                if tab == "free":
+                    card_links = [{"name": "Free Download", "url": f"/game/{g.get('id')}#download", "is_dl": True}]
+                else:
+                    card_links = [{"name": "Steam", "url": steam_url, "is_dl": False}]
+                    if tab == "indie":
+                        card_links.append({"name": "Download", "url": f"/game/{g.get('id')}#download", "is_dl": True})
+
                 games.append({
                     "id": g.get("id"),
                     "name": gname,
@@ -531,9 +499,9 @@ def index():
                     "image": g.get("background_image") or "",
                     "rating": round((g.get("rating", 0) or 0) * 20),
                     "reviews": g.get("ratings_count", 0),
-                    "price": price_str,
+                    "price": "Free" if (tab == "free" or free_flag) else price_str,
                     "genres": " · ".join([x.get("name", "") for x in (g.get("genres") or [])[:2]]) or "PC Game",
-                    "store_links": best_one,
+                    "card_links": card_links,
                     "detail_url": f"/game/{g.get('id')}",
                     "download_url": f"/game/{g.get('id')}#download"
                 })
@@ -569,8 +537,7 @@ def index():
         query_text = f"{game_name_input} {cpu_input} {ram}gb ram gameplay"
         yt_search_link = f"https://www.youtube.com/results?search_query={requests.utils.quote(query_text)}"
         youtube_id = fetch_yt_id(game_name_input, cpu_input, ram)
-
-        store_links = pick_best_store(get_real_stores(game_name_input)) or pick_best_store(build_store_links_fast(game_name_input))
+        store_links = [{"name": "Steam", "url": steam_search_url(game_name_input)}]
         log_event("check", game_name_input)
 
     if not featured_game:
@@ -608,10 +575,9 @@ def game_detail(game_id):
         abort(404)
 
     name = g.get("name", "Unknown")
+    tags = g.get("tags") or []
     price_map = get_cheapshark_price_map()
-    price_str = match_price(name, price_map, g.get("tags") or [])
-    fast_links = build_store_links_fast(name)
-    best_one = pick_best_store(fast_links)
+    price_str = match_price(name, price_map, tags)
     screenshots = [s.get("image") for s in (g.get("screenshots") or [])[:3]]
     developers = ", ".join([d.get("name", "") for d in (g.get("developers") or [])]) or "—"
     publishers = ", ".join([p.get("name", "") for p in (g.get("publishers") or [])]) or "—"
@@ -623,13 +589,14 @@ def game_detail(game_id):
         "rating": round((g.get("rating", 0) or 0) * 20),
         "reviews": g.get("ratings_count", 0),
         "genres": " · ".join([x.get("name", "") for x in (g.get("genres") or [])[:3]]) or "PC Game",
-        "price": price_str,
+        "price": "Free" if is_free_game(name, tags) else price_str,
         "developer": developers,
         "publisher": publishers,
         "release": g.get("released") or "—",
         "description": g.get("description_raw") or "No description available.",
         "screenshots": screenshots,
-        "store_links": best_one,
+        "steam_url": steam_search_url(name),
+        "is_free": is_free_game(name, tags),
         "download": get_download_details(name),
     }
 
