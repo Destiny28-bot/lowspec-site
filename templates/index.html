@@ -14,7 +14,6 @@
       min-height: 100vh;
     }
 
-    /* HERO */
     .hero {
       display: grid;
       grid-template-columns: 1.1fr 1fr;
@@ -50,7 +49,6 @@
     }
     .featured-meta span { color: #ff8575; font-size: 12px; }
 
-    /* HARDWARE PANEL */
     .hardware-panel {
       background: #101827; border: 1px solid #25324a;
       border-radius: 14px; padding: 18px; margin-bottom: 24px;
@@ -81,7 +79,6 @@
       background: none; border: none; padding: 0; font-size: 13px;
     }
 
-    /* CHECKER RESULT */
     .preview-box {
       background: #101827; border: 1px solid #25324a;
       border-radius: 14px; padding: 16px; margin-bottom: 24px;
@@ -101,7 +98,6 @@
       border: 1px solid #30466c;
     }
 
-    /* BROWSE HEAD */
     .browse-head {
       display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 10px; margin-bottom: 10px;
@@ -117,7 +113,6 @@
       background: #ffb3a1; color: #111; font-weight: 700; cursor: pointer;
     }
 
-    /* TABS + SORT ROW */
     .tabs-row {
       display: flex; justify-content: space-between; align-items: center;
       flex-wrap: wrap; gap: 10px;
@@ -137,7 +132,6 @@
       color: #ff8575; border: 1px solid #ff8575; background: rgba(255,133,117,0.08);
     }
 
-    /* BROWSE BY GENRE */
     .genre-title {
       display: flex; justify-content: space-between; align-items: center;
       font-size: 13px; font-weight: 700; color: #dfe9f8; margin-bottom: 10px;
@@ -146,18 +140,21 @@
       display: flex; gap: 10px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 16px;
     }
     .genre-pill {
-      flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
-      padding: 8px 14px; border-radius: 10px;
+      flex: 0 0 auto; display: flex; align-items: center; gap: 9px;
+      padding: 8px 14px 8px 8px; border-radius: 10px;
       background: #101827; border: 1px solid #25324a;
       color: #dbe7f7; text-decoration: none; font-size: 13px; font-weight: 600;
     }
     .genre-pill:hover, .genre-pill.active { border-color: #ff8575; color: #fff; }
-    .genre-icon {
-      width: 26px; height: 26px; border-radius: 6px; background: #1c2c47;
-      display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
+    .genre-thumb {
+      width: 36px;
+      height: 36px;
+      object-fit: cover;
+      border-radius: 7px;
+      background: #162033;
+      display: block;
     }
 
-    /* GAME CARDS */
     .grid {
       display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px;
     }
@@ -183,7 +180,6 @@
     }
     .card-link.green { background: #16a34a; border-color: #16a34a; }
 
-    /* PAGINATION */
     .pagination {
       display: flex; justify-content: space-between; align-items: center;
       margin-top: 22px; padding-top: 14px; border-top: 1px solid #22304a;
@@ -209,7 +205,6 @@
       border-top: 1px solid #182338; padding-top: 12px;
     }
 
-    /* MODAL */
     .modal-bg {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7);
       align-items: center; justify-content: center; z-index: 50; padding: 16px;
@@ -237,7 +232,6 @@
 </head>
 <body>
 
-  <!-- HERO -->
   <div class="hero">
     <div>
       <h1>Find Steam games <span>for your PC</span></h1>
@@ -257,7 +251,6 @@
     </div>
   </div>
 
-  <!-- HARDWARE PANEL -->
   <div class="hardware-panel">
     <h3>Your hardware</h3>
     <div class="import-row">
@@ -319,7 +312,6 @@
     </form>
   </div>
 
-  <!-- CHECKER RESULT -->
   {% if result %}
   <div class="preview-box">
     {% if youtube_id %}
@@ -350,7 +342,6 @@
   </div>
   {% endif %}
 
-  <!-- BROWSE HEAD -->
   <div id="browse" class="browse-head">
     <div>
       <h2>Browse games</h2>
@@ -362,7 +353,6 @@
     </form>
   </div>
 
-  <!-- TABS + SORT -->
   <div class="tabs-row">
     <div class="left-tabs">
       <a href="/?tab=all&sort={{ sort }}&genre={{ genre }}" class="{% if tab == 'all' %}active{% endif %}">All games</a>
@@ -379,22 +369,21 @@
     </div>
   </div>
 
-  <!-- BROWSE BY GENRE -->
   <div class="genre-title">
     <span>Browse by genre</span>
     <a href="/?tab={{ tab }}&sort={{ sort }}" style="color:#ff8575;text-decoration:none;font-size:12px;">▸ Clear genre</a>
   </div>
 
   <div class="genre-row">
-    {% for g_slug, g_name in genres %}
+    {% for g_slug, g_name, g_img in genres %}
     <a href="/?genre={{ g_slug }}&tab={{ tab }}&sort={{ sort }}"
        class="genre-pill {% if genre == g_slug %}active{% endif %}">
-      <span class="genre-icon">🎮</span> {{ g_name }}
+      <img src="{{ g_img }}" class="genre-thumb" alt="">
+      <span>{{ g_name }}</span>
     </a>
     {% endfor %}
   </div>
 
-  <!-- GAME GRID -->
   <div class="grid">
     {% for g in games %}
     <div class="card">
@@ -419,7 +408,6 @@
     {% endfor %}
   </div>
 
-  <!-- PAGINATION -->
   <div class="pagination">
     <div>
       {% if page > 1 %}
@@ -450,7 +438,6 @@
     List prices are from the indexed snapshot. Check Steam for current pricing and availability.
   </div>
 
-  <!-- DXDIAG MODAL -->
   <div id="dx-modal" class="modal-bg">
     <div class="modal">
       <button class="modal-close" onclick="closeModal()">×</button>
