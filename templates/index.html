@@ -390,8 +390,10 @@
           <div class="card-links">
             {% for l in g.card_links %}
               {% if l.is_dl %}
-              <a class="card-link dl-link" href="{{ l.url }}"
-                 onclick="event.stopPropagation();">{{ l.name }}</a>
+                {% if false %}
+                <a class="card-link dl-link" href="{{ l.url }}"
+                   onclick="event.stopPropagation();">{{ l.name }}</a>
+                {% endif %}
               {% else %}
               <a class="card-link" href="{{ l.url }}" target="_blank"
                  onclick="event.stopPropagation();trackStore('{{ l.name }}','{{ g.name | e }}')">{{ l.name }}</a>
