@@ -1,10 +1,22 @@
-from flask import Flask, render_template, request, jsonify
-import requests, re, json, os, sqlite3, random, math
+from flask import Flask, render_template, request, jsonify, abort, redirect
+from urllib.parse import urlencode
+import requests, re, json, os, sqlite3, random, math, time
 
 app = Flask(__name__)
-API_KEY = "f02a7da04d6044b481bf8f2dd3cf8c7d"
-HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
+API_KEY = os.environ.get("RAWG_KEY", "f02a7da04d6044b481bf8f2dd3cf8c7d")
+HEADERS = {"User-Agent": "Pixelport/1.0 (low-spec game checker)"}
 
+# ---------- TTL cache ----------
+_CACHE = {}
+def cached(key, ttl, fn):
+    now = time.time()
+    if key in _CACHE and now - _CACHE[key][0] < ttl:
+        return _CACHE[key][1]
+    val = fn()
+    _CACHE[key] = (now, val)
+    return val
+
+# ---------- Lists ----------
 CPU_LIST = [
     "Intel Celeron N4020", "Intel Pentium", "AMD Athlon",
     "Intel Core i3-2100", "Intel Core i5-2500K", "Intel Core i7-2600",
@@ -53,7 +65,7 @@ FREE_GAMES = [
     {"name": "OpenTTD", "tag": "Open-Source Transport", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/2b/OpenTTD_logo.svg/512px-OpenTTD_logo.svg.png", "url": "https://www.openttd.org/downloads/openttd-releases/latest.html"},
     {"name": "Xonotic", "tag": "Open-Source FPS", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6a/Xonotic_logo.svg/512px-Xonotic_logo.svg.png", "url": "https://xonotic.org/download/"},
     {"name": "Battle for Wesnoth", "tag": "Open-Source Strategy", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/5/5a/Wesnoth_logo.svg/512px-Wesnoth_logo.svg.png", "url": "https://www.wesnoth.org/#download"},
-    {"name": "Minetest / Luanti", "tag": "Free Minecraft Alt", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Minetest_logo.png/512px-Minetest_logo.png", "url": "https://www.luanti.org/downloads/"},
+    {"name": "Luanti", "tag": "Free Minecraft Alt", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/4/4c/Minetest_logo.png/512px-Minetest_logo.png", "url": "https://www.luanti.org/downloads/"},
     {"name": "Fortnite", "tag": "Free-to-Play", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/7/7c/Fortnite_F_lettermark_logo.png/512px-Fortnite_F_lettermark_logo.png", "url": "https://store.epicgames.com/en-US/p/fortnite"},
     {"name": "Valorant", "tag": "Free-to-Play FPS", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Valorant_logo_-_pink_color_version.svg/512px-Valorant_logo_-_pink_color_version.svg.png", "url": "https://playvalorant.com/"},
     {"name": "CS2", "tag": "Free on Steam", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Counter-Strike_2_logo.svg/512px-Counter-Strike_2_logo.svg.png", "url": "https://store.steampowered.com/app/730/CounterStrike_2/"},
@@ -61,14 +73,14 @@ FREE_GAMES = [
 ]
 
 GENRES = [
-    ("action", "Action", "https://cdn.akamai.steamstatic.com/steam/apps/730/header.jpg"),
-    ("role-playing-games-rpg", "RPG", "https://cdn.akamai.steamstatic.com/steam/apps/292030/header.jpg"),
-    ("strategy", "Strategy", "https://cdn.akamai.steamstatic.com/steam/apps/289070/header.jpg"),
-    ("simulation", "Simulation", "https://cdn.akamai.steamstatic.com/steam/apps/413150/header.jpg"),
-    ("adventure", "Adventure", "https://cdn.akamai.steamstatic.com/steam/apps/620/header.jpg"),
-    ("puzzle", "Puzzle", "https://cdn.akamai.steamstatic.com/steam/apps/400/header.jpg"),
-    ("racing", "Racing", "https://cdn.akamai.steamstatic.com/steam/apps/244210/header.jpg"),
-    ("horror", "Horror", "https://cdn.akamai.steamstatic.com/steam/apps/883710/header.jpg")
+    {"slug": "action", "name": "Action", "icon": "⚔️", "img": "https://images.unsplash.com/photo-1542751371-adc38448a05e?w=300&q=60"},
+    {"slug": "role-playing-games-rpg", "name": "RPG", "icon": "🧙", "img": "https://images.unsplash.com/photo-1511512578047-dfb367046420?w=300&q=60"},
+    {"slug": "strategy", "name": "Strategy", "icon": "♟️", "img": "https://images.unsplash.com/photo-1611996575749-79a3a250f948?w=300&q=60"},
+    {"slug": "simulation", "name": "Simulation", "icon": "🚜", "img": "https://images.unsplash.com/photo-1580234811497-9df7fd2f357e?w=300&q=60"},
+    {"slug": "adventure", "name": "Adventure", "icon": "🗺️", "img": "https://images.unsplash.com/photo-1552820728-8b83bb6b773f?w=300&q=60"},
+    {"slug": "puzzle", "name": "Puzzle", "icon": "🧩", "img": "https://images.unsplash.com/photo-1610890716171-6b1bb98ffd09?w=300&q=60"},
+    {"slug": "racing", "name": "Racing", "icon": "🏎️", "img": "https://images.unsplash.com/photo-1503736334956-4c8f8e92946d?w=300&q=60"},
+    {"slug": "horror", "name": "Horror", "icon": "👻", "img": "https://images.unsplash.com/photo-1505635552518-3448ff116af3?w=300&q=60"}
 ]
 
 SORTS = [
@@ -77,15 +89,30 @@ SORTS = [
     ("hidden", "Hidden Gems")
 ]
 
+STORE_PRIORITY = ["Fanatical", "Humble", "G2A", "Steam"]
+DECK_SPECS = {"cpu": "Steam Deck APU", "gpu": "Steam Deck RDNA2", "ram": 16}
+
+STORE_ID_MAP = {
+    1: ("Steam", "https://store.steampowered.com/"),
+    2: ("Xbox", "https://www.xbox.com/"),
+    3: ("PlayStation", "https://store.playstation.com/"),
+    5: ("GOG", "https://www.gog.com/"),
+    11: ("Epic", "https://store.epicgames.com/"),
+}
+
+# ---------- DB ----------
 def init_db():
-    conn = sqlite3.connect("clicks.db")
-    conn.execute("CREATE TABLE IF NOT EXISTS events (id INTEGER PRIMARY KEY, kind TEXT, detail TEXT, ts DATETIME DEFAULT CURRENT_TIMESTAMP)")
+    conn = sqlite3.connect("clicks.db", timeout=10)
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute("""CREATE TABLE IF NOT EXISTS events
+        (id INTEGER PRIMARY KEY, kind TEXT, detail TEXT,
+         ts DATETIME DEFAULT CURRENT_TIMESTAMP)""")
     conn.commit()
     conn.close()
 
 def log_event(kind, detail):
     try:
-        conn = sqlite3.connect("clicks.db")
+        conn = sqlite3.connect("clicks.db", timeout=10)
         conn.execute("INSERT INTO events (kind, detail) VALUES (?, ?)", (kind, detail))
         conn.commit()
         conn.close()
@@ -98,70 +125,145 @@ def load_specs():
             return json.load(f)
     return {}
 
+# ---------- Hardware scoring ----------
+def cpu_score(cpu_low):
+    if any(x in cpu_low for x in ["i9", "ryzen 9", "i7", "ryzen 7", "m2"]): return 3
+    if any(x in cpu_low for x in ["i5", "ryzen 5", "m1"]): return 2
+    if any(x in cpu_low for x in ["i3", "ryzen 3", "celeron", "pentium", "athlon", "n100", "n95", "n4020"]): return 1
+    return 1
+
+def gpu_score(gpu_low):
+    if any(x in gpu_low for x in ["rtx", "rx 6", "rx 7", "gtx 1660", "gtx 1070", "gtx 1060"]): return 3
+    if any(x in gpu_low for x in ["gtx 1050", "gtx 1650", "rx 580", "rx 570", "rx 550", "iris"]): return 2
+    if any(x in gpu_low for x in ["intel hd", "uhd", "vega", "integrated", "gt 710", "gt 1030"]): return 1
+    return 1
+
+def ram_score(ram):
+    if ram >= 16: return 3
+    if ram >= 8: return 2
+    if ram >= 4: return 1
+    return 0
+
+def tier_weight(tier):
+    return {"low": 0, "mid": 1, "high": 2, "ultra": 3}.get(tier, 1)
+
 def score_pc(game_name, cpu, gpu, ram):
-    cpu_low = cpu.lower()
-    gpu_low = gpu.lower()
-    score = 0
+    cpu_low, gpu_low = cpu.lower(), gpu.lower()
+    cs, gs, rs = cpu_score(cpu_low), gpu_score(gpu_low), ram_score(ram)
+    score = cs + gs + rs
 
-    if any(x in cpu_low for x in ["i9", "ryzen 9", "i7", "ryzen 7", "m2"]):
-        score += 3
-    elif any(x in cpu_low for x in ["i5", "ryzen 5", "m1"]):
-        score += 2
-    elif any(x in cpu_low for x in ["i3", "ryzen 3", "celeron", "pentium", "athlon", "n100", "n95", "n4020"]):
-        score += 1
+    base_conf = min(95, max(8, int(score / 9 * 88) + 8))
+    fps_raw = max(6, score * 11 + 6)
 
-    if any(x in gpu_low for x in ["rtx", "rx 6", "rx 7", "gtx 1660", "gtx 1070", "gtx 1060"]):
-        score += 3
-    elif any(x in gpu_low for x in ["gtx 1050", "gtx 1650", "rx 580", "rx 570", "rx 550", "hd graphics 620", "iris"]):
-        score += 2
-    elif any(x in gpu_low for x in ["intel hd", "uhd", "vega", "integrated", "gt 710", "gt 1030"]):
-        score += 1
+    def fps_for(level):
+        return max(5, int(fps_raw * level))
 
-    if ram >= 16:
-        score += 3
-    elif ram >= 8:
-        score += 2
-    elif ram >= 4:
-        score += 1
+    fps = {
+        "720p Low": fps_for(1.0),
+        "1080p Medium": fps_for(0.7),
+        "1080p High": fps_for(0.45),
+        "1440p Ultra": fps_for(0.28),
+    }
 
     specs = load_specs()
     req = specs.get(game_name.lower().strip())
 
+    base = {
+        "confidence": base_conf,
+        "fps": fps,
+        "fps_raw": fps_raw,
+        "turn_off": []
+    }
+
     if req:
-        if ram < req["ram"]:
-            return {"verdict": "❌ HARD TO RUN", "settings": f"Needs at least {req['ram']}GB RAM — Very Low / 720p", "preview_text": f"{game_name} requires {req['ram']}GB RAM minimum."}
-        if req["tier"] == "high" and score < 8:
-            return {"verdict": "❌ HARD TO RUN", "settings": "Very Low / 720p — low FPS", "preview_text": f"{game_name} is heavy for this PC."}
-        if req["tier"] == "mid" and score < 5:
-            return {"verdict": "⚠️ PLAYABLE", "settings": "Low Settings — 25–35 FPS", "preview_text": f"{game_name} is playable on Low settings."}
+        tw = tier_weight(req.get("tier", "mid"))
+        need_score = 3 + tw * 2
+        if ram < req.get("ram", 4):
+            base.update({
+                "verdict": "❌ HARD TO RUN",
+                "settings": f"Needs at least {req.get('ram')}GB RAM — Very Low / 720p",
+                "preview_text": f"{game_name} requires {req.get('ram')}GB RAM minimum.",
+                "confidence": max(5, base_conf - 35),
+                "fps_raw": max(4, fps_raw // 2),
+                "upgrade": suggest_upgrade(cpu, gpu, ram, "RAM"),
+                "turn_off": ["Shadows", "Anti-Aliasing", "Post-Processing", "V-Sync"]
+            })
+            base["fps"] = {"720p Low": max(4, fps_raw // 2)}
+            return base
+        if score < need_score:
+            base.update({
+                "verdict": "❌ HARD TO RUN",
+                "settings": "Very Low / 720p — low FPS",
+                "preview_text": f"{game_name} is heavy for this PC. Turn everything down.",
+                "confidence": max(10, base_conf - 20),
+                "upgrade": suggest_upgrade(cpu, gpu, ram, "mixed"),
+                "turn_off": ["Shadows", "Ambient Occlusion", "Anti-Aliasing", "Motion Blur", "V-Sync"]
+            })
+            return base
+        if score < need_score + 2:
+            base.update({
+                "verdict": "⚠️ PLAYABLE",
+                "settings": "Low Settings — 25–40 FPS",
+                "preview_text": f"{game_name} is playable on Low settings.",
+                "upgrade": suggest_upgrade(cpu, gpu, ram, "gpu"),
+                "turn_off": ["Shadows: Low", "Anti-Aliasing: Off", "Textures: Low", "V-Sync: Off"]
+            })
+            return base
 
     if score >= 8:
-        return {"verdict": "✅ CAN RUN SMOOTHLY", "settings": "High Settings — 60+ FPS", "preview_text": "Smooth gameplay expected on High settings."}
+        base.update({
+            "verdict": "✅ CAN RUN SMOOTHLY",
+            "settings": "High Settings — 60+ FPS",
+            "preview_text": "Smooth gameplay expected on High settings.",
+            "upgrade": None
+        })
     elif score >= 5:
-        return {"verdict": "⚠️ PLAYABLE", "settings": "Medium / Low Settings — 30–45 FPS", "preview_text": "Playable gameplay on Medium/Low settings."}
+        base.update({
+            "verdict": "⚠️ PLAYABLE",
+            "settings": "Medium / Low Settings — 30–45 FPS",
+            "preview_text": "Playable gameplay on Medium/Low settings.",
+            "upgrade": suggest_upgrade(cpu, gpu, ram, "gpu"),
+            "turn_off": ["Shadows: Low", "Anti-Aliasing: Off", "Post-Processing: Low", "Motion Blur: Off"]
+        })
     else:
-        return {"verdict": "❌ HARD TO RUN", "settings": "Very Low / 720p — low FPS", "preview_text": "May struggle on this low-spec PC."}
+        base.update({
+            "verdict": "❌ HARD TO RUN",
+            "settings": "Very Low / 720p — low FPS",
+            "preview_text": "May struggle on this low-spec PC.",
+            "upgrade": suggest_upgrade(cpu, gpu, ram, "mixed"),
+            "turn_off": ["Shadows: Off", "Anti-Aliasing: Off", "Textures: Low", "V-Sync: Off", "Motion Blur: Off"]
+        })
+    return base
 
+def suggest_upgrade(cpu, gpu, ram, weak):
+    cpu_low, gpu_low = cpu.lower(), gpu.lower()
+    if ram < 8 or weak == "RAM":
+        return {"part": "RAM", "tip": "Bump to 8GB (or 16GB if you can). Biggest cheap win."}
+    if weak in ("gpu", "mixed") and any(x in gpu_low for x in ["intel hd", "uhd", "vega", "integrated"]):
+        return {"part": "GPU", "tip": "A used GTX 1050 Ti or RX 570 (~$40–$70) flips most mid games to ✅."}
+    if any(x in cpu_low for x in ["celeron", "n4020", "n100"]):
+        return {"part": "CPU", "tip": "An i5-10400 / Ryzen 5 3600 used (~$60–$90) unlocks the whole library."}
+    return {"part": "SSD", "tip": "Swap HDD for SSD — +15–30 FPS on load, way snappier. ~$25."}
+
+# ---------- Roast engine ----------
 def roast_pc(cpu, gpu, ram, verdict):
     ram = int(ram)
-    if "CAN RUN SMOOTHLY" in verdict:
+    if "SMOOTHLY" in verdict:
         return random.choice([
             "Okay rich boy, your PC can run it. Go touch grass before the frames get too smooth.",
             "Look at you flexing real hardware. Don't let it overheat celebrating.",
-            "Solid rig. You get a pass today—no roast for the rich.",
+            "Solid rig. You get a pass today — no roast for the rich.",
             "Your PC said easy. Must be nice having money for once.",
             "Damn, it actually runs smooth. Did you steal this from NASA?",
             "High settings 60 FPS? Bro is playing on easy mode while we suffer.",
-            "Your computer just whispered I got this. Respect.",
-            "Clean build, smooth frames—don't let it get to your head.",
-            "You could roast this PC, but it would probably run the roast at 144 FPS.",
-            "Congrats, your wallet hurt for a reason. Enjoy the smoothness."
+            "Your computer just whispered 'I got this.' Respect.",
+            "Clean build, smooth frames — don't let it get to your head."
         ])
     if "PLAYABLE" in verdict:
         return random.choice([
             "Congrats, it runs! Just don't breathe near the keyboard while it loads.",
             "Playable, if you enjoy 30 FPS and praying to the gaming gods it doesn't crash.",
-            "It'll run—on low settings and high anxiety. Lower everything and accept your fate.",
+            "It'll run — on low settings and high anxiety. Lower everything and accept your fate.",
             "You can play it, but turn graphics down before your laptop starts a jet engine concert.",
             "Technically playable. Turn off shadows and pray to the FPS gods.",
             "Medium settings? More like medium hopes and low expectations.",
@@ -193,68 +295,92 @@ def roast_pc(cpu, gpu, ram, verdict):
         ])
     return "This PC is going to cough smoke trying to run that game. Upgrade or suffer in silence."
 
-def get_youtube_id(game, cpu, ram):
-    query = f"{game} {cpu} {ram}gb ram gameplay"
-    url = f"https://www.youtube.com/results?search_query={requests.utils.quote(query)}"
-    try:
-        html = requests.get(url, headers=HEADERS, timeout=4).text
-        match = re.search(r'watch\?v=([a-zA-Z0-9_-]{11})', html)
-        if match:
-            return match.group(1)
-    except Exception as e:
-        print("YT ERROR:", e)
-    return None
+# ---------- External APIs (cached) ----------
+def fetch_yt_id(game, cpu, ram):
+    def _fn():
+        query = f"{game} {cpu} {ram}gb ram gameplay"
+        url = f"https://www.youtube.com/results?search_query={requests.utils.quote(query)}"
+        try:
+            html = requests.get(url, headers=HEADERS, timeout=5).text
+            m = re.search(r'"videoRenderer":\{"videoId":"([a-zA-Z0-9_-]{11})"', html)
+            if m:
+                return m.group(1)
+            m = re.search(r'watch\?v=([a-zA-Z0-9_-]{11})', html)
+            if m:
+                return m.group(1)
+        except Exception as e:
+            print("YT ERROR:", e)
+        return None
+    return cached(f"yt:{game}:{cpu}:{ram}", 3600, _fn)
 
 def get_cheapshark_price_map():
-    try:
-        r = requests.get(
-            "https://www.cheapshark.com/api/1.0/deals?storeID=1&pageSize=60&sortBy=Deal Rating",
-            headers=HEADERS, timeout=4
-        ).json()
-        if isinstance(r, list):
-            return {d.get("title", "").lower(): d.get("salePrice") for d in r}
-    except Exception:
-        pass
-    return {}
+    def _fn():
+        try:
+            r = requests.get(
+                "https://www.cheapshark.com/api/1.0/deals?storeID=1&pageSize=80&sortBy=Deal%20Rating",
+                headers=HEADERS, timeout=6
+            ).json()
+            if isinstance(r, list):
+                return {d.get("title", "").lower(): d.get("salePrice") for d in r}
+        except Exception as e:
+            print("CS ERROR:", e)
+        return {}
+    return cached("cs_prices", 600, _fn)
 
 def match_price(game_name, price_map, tags):
     tag_names = " ".join([t.get("name", "").lower() for t in (tags or [])])
     if "free to play" in tag_names or "free-to-play" in tag_names:
-        return "Free to play"
+        return "Free"
     low = game_name.lower()
     if low in price_map:
-        return f"${price_map[low]}"
+        v = price_map[low]
+        return "Free" if float(v) == 0 else f"${v}"
     for k, v in price_map.items():
-        if low in k or k in low:
-            return f"${v}"
+        if k.startswith(low) or low.startswith(k):
+            return "Free" if float(v) == 0 else f"${v}"
     return "Check price"
 
 def get_real_stores(game_name):
-    try:
-        s_url = f"https://api.rawg.io/api/games?key={API_KEY}&search={requests.utils.quote(game_name)}&page_size=1"
-        s_res = requests.get(s_url, timeout=5).json()
-        if s_res.get("results"):
-            g = s_res["results"][0]
-            stores = g.get("stores") or []
-            links = []
-            for st in stores:
-                store_obj = st.get("store", {})
-                links.append({
-                    "name": store_obj.get("name", "Store"),
-                    "url": st.get("url", "")
-                })
-            if links:
-                return links
-    except Exception as e:
-        print("STORE ERROR:", e)
+    def _fn():
+        try:
+            s_url = f"https://api.rawg.io/api/games?key={API_KEY}&search={requests.utils.quote(game_name)}&page_size=1"
+            s_res = requests.get(s_url, timeout=6).json()
+            if s_res.get("results"):
+                g = s_res["results"][0]
+                links = []
+                for st in (g.get("stores") or []):
+                    sid = st.get("store", {}).get("id")
+                    sname = st.get("store", {}).get("name", "Store")
+                    if sid in STORE_ID_MAP:
+                        links.append({"name": STORE_ID_MAP[sid][0], "url": STORE_ID_MAP[sid][1]})
+                    else:
+                        links.append({"name": sname, "url": f"https://rawg.io/stores/{sid}"})
+                if links:
+                    return links
+        except Exception as e:
+            print("STORE ERROR:", e)
+        return []
+    return cached(f"stores:{game_name.lower()}", 3600, _fn)
 
-    q = requests.utils.quote(game_name)
+def pick_best_store(links):
+    if not links:
+        return [{"name": "Steam", "url": "https://store.steampowered.com/"}]
+    for pref in STORE_PRIORITY:
+        for l in links:
+            if pref.lower() in l["name"].lower():
+                return [l]
+    return [links[0]]
+
+def build_store_links_fast(game_name):
+    qg = requests.utils.quote(game_name)
     return [
-        {"name": "G2A (Key)", "url": f"https://www.g2a.com/search?query={q}"},
-        {"name": "Kinguin (Key)", "url": f"https://www.kinguin.net/catalogsearch/result/?q={q}"},
-        {"name": "CDKeys (Key)", "url": f"https://www.cdkeys.com/catalogsearch/result/?q={q}"}
+        {"name": "Fanatical", "url": f"https://www.fanatical.com/en/search?search={qg}"},
+        {"name": "Humble", "url": f"https://www.humblebundle.com/store/search?search={qg}"},
+        {"name": "G2A", "url": f"https://www.g2a.com/search?query={qg}"},
+        {"name": "Steam", "url": f"https://store.steampowered.com/search/?term={qg}"},
     ]
 
+# ---------- Routes ----------
 @app.route("/", methods=["GET", "POST"])
 def index():
     init_db()
@@ -283,6 +409,7 @@ def index():
     featured_game = None
     total_pages = 1
     total_count = 0
+    is_deck = False
 
     page_size = 12
     url = f"https://api.rawg.io/api/games?key={API_KEY}&platforms=4&page_size={page_size}&page={page}"
@@ -293,16 +420,12 @@ def index():
         url += "&tags=free-to-play"
     elif tab == "indie":
         url += "&genres=indie"
-
     if genre:
         url += f"&genres={genre}"
 
     ordering_map = {
-        "popular": "-added",
-        "rated": "-rating",
-        "newest": "-released",
-        "hidden": "-metacritic",
-        "best": ""
+        "popular": "-added", "rated": "-rating",
+        "newest": "-released", "hidden": "-metacritic", "best": ""
     }
     ord_val = ordering_map.get(sort, "")
     if ord_val:
@@ -311,29 +434,26 @@ def index():
     price_map = get_cheapshark_price_map()
 
     try:
-        res = requests.get(url, timeout=5).json()
+        res = requests.get(url, timeout=6).json()
         if isinstance(res, dict):
             total_count = res.get("count", 0)
             total_pages = max(1, math.ceil(total_count / page_size))
             for g in (res.get("results") or []):
                 gname = g.get("name", "Unknown")
-                qg = requests.utils.quote(gname)
-                fast_links = [
-                    {"name": "Steam", "url": f"https://store.steampowered.com/search/?term={qg}"},
-                    {"name": "Fanatical", "url": f"https://www.fanatical.com/en/search?search={qg}"},
-                    {"name": "Humble", "url": f"https://www.humblebundle.com/store/search?search={qg}"},
-                    {"name": "G2A", "url": f"https://www.g2a.com/search?query={qg}"}
-                ]
+                fast_links = build_store_links_fast(gname)
+                best_one = pick_best_store(fast_links)
                 price_str = match_price(gname, price_map, g.get("tags") or [])
                 games.append({
+                    "id": g.get("id"),
                     "name": gname,
                     "slug": g.get("slug", ""),
-                    "image": g.get("background_image", ""),
+                    "image": g.get("background_image") or "",
                     "rating": round((g.get("rating", 0) or 0) * 20),
                     "reviews": g.get("ratings_count", 0),
                     "price": price_str,
                     "genres": " · ".join([x.get("name", "") for x in (g.get("genres") or [])[:2]]) or "PC Game",
-                    "store_links": fast_links
+                    "store_links": best_one,
+                    "detail_url": f"/game/{g.get('id')}",
                 })
             if games:
                 featured_game = games[0]
@@ -342,65 +462,161 @@ def index():
 
     if request.method == "POST":
         game_name_input = request.form.get("game", "").strip()
-        cpu_input = request.form.get("cpu", "").strip()
-        gpu_input = request.form.get("gpu", "").strip()
-        ram_input = request.form.get("ram", "0")
-        ram = int(ram_input) if ram_input else 0
+        is_deck = request.form.get("deck") == "1"
+        if is_deck:
+            cpu_input = DECK_SPECS["cpu"]
+            gpu_input = DECK_SPECS["gpu"]
+            ram = DECK_SPECS["ram"]
+            ram_input = "16"
+        else:
+            cpu_input = request.form.get("cpu", "").strip()
+            gpu_input = request.form.get("gpu", "").strip()
+            ram_input = request.form.get("ram", "0").strip()
+            try:
+                ram = int(ram_input) if ram_input else 0
+            except ValueError:
+                ram = 0
 
         selected_game = game_name_input
         result = score_pc(game_name_input, cpu_input, gpu_input, ram)
+        if is_deck:
+            result["confidence"] = min(98, result["confidence"] + 6)
+            result["preview_text"] += " (Steam Deck profile)"
         roast = roast_pc(cpu_input, gpu_input, ram, result["verdict"])
 
         query_text = f"{game_name_input} {cpu_input} {ram}gb ram gameplay"
         yt_search_link = f"https://www.youtube.com/results?search_query={requests.utils.quote(query_text)}"
-        youtube_id = get_youtube_id(game_name_input, cpu_input, ram)
+        youtube_id = fetch_yt_id(game_name_input, cpu_input, ram)
 
-        store_links = get_real_stores(game_name_input)
+        store_links = pick_best_store(get_real_stores(game_name_input)) or pick_best_store(build_store_links_fast(game_name_input))
         log_event("check", game_name_input)
-
-        try:
-            f_url = f"https://api.rawg.io/api/games?key={API_KEY}&search={requests.utils.quote(game_name_input)}&page_size=1"
-            f_res = requests.get(f_url, timeout=5).json()
-            if f_res.get("results"):
-                fg = f_res["results"][0]
-                featured_game = {
-                    "name": fg.get("name", game_name_input),
-                    "image": fg.get("background_image", "")
-                }
-        except Exception:
-            pass
 
     if not featured_game:
         featured_game = {"name": "Bloons TD 6", "image": "https://cdn.akamai.steamstatic.com/steam/apps/960090/header.jpg"}
 
     return render_template(
         "index.html",
-        games=games,
-        query=q,
-        tab=tab,
-        genre=genre,
-        sort=sort,
-        page=page,
-        total_pages=total_pages,
-        total_count=total_count,
-        genres=GENRES,
-        sorts=SORTS,
-        result=result,
-        selected_game=selected_game,
-        youtube_id=youtube_id,
-        yt_search_link=yt_search_link,
-        cpus=CPU_LIST,
-        gpus=GPU_LIST,
-        game_list=GAME_LIST,
-        roast=roast,
-        store_links=store_links,
-        free_games=FREE_GAMES,
+        games=games, query=q, tab=tab, genre=genre, sort=sort,
+        page=page, total_pages=total_pages, total_count=total_count,
+        genres=GENRES, sorts=SORTS,
+        result=result, selected_game=selected_game,
+        youtube_id=youtube_id, yt_search_link=yt_search_link,
+        cpus=CPU_LIST, gpus=GPU_LIST, game_list=GAME_LIST,
+        roast=roast, store_links=store_links, free_games=FREE_GAMES,
         featured_game=featured_game,
-        game_value=game_name_input,
-        cpu_value=cpu_input,
-        gpu_value=gpu_input,
-        ram_value=ram_input
+        game_value=game_name_input, cpu_value=cpu_input,
+        gpu_value=gpu_input, ram_value=ram_input, is_deck=is_deck
     )
+
+@app.route("/game/<int:game_id>")
+def game_detail(game_id):
+    init_db()
+    log_event("detail", str(game_id))
+
+    try:
+        g = requests.get(
+            f"https://api.rawg.io/api/games/{game_id}?key={API_KEY}",
+            timeout=6
+        ).json()
+    except Exception as e:
+        print("DETAIL ERROR:", e)
+        abort(404)
+
+    if not g or "id" not in g:
+        abort(404)
+
+    name = g.get("name", "Unknown")
+    price_map = get_cheapshark_price_map()
+    price_str = match_price(name, price_map, g.get("tags") or [])
+    fast_links = build_store_links_fast(name)
+    best_one = pick_best_store(fast_links)
+    screenshots = [s.get("image") for s in (g.get("screenshots") or [])[:3]]
+    developers = ", ".join([d.get("name", "") for d in (g.get("developers") or [])]) or "—"
+    publishers = ", ".join([p.get("name", "") for p in (g.get("publishers") or [])]) or "—"
+
+    game = {
+        "id": g.get("id"),
+        "name": name,
+        "image": g.get("background_image") or "",
+        "rating": round((g.get("rating", 0) or 0) * 20),
+        "reviews": g.get("ratings_count", 0),
+        "genres": " · ".join([x.get("name", "") for x in (g.get("genres") or [])[:3]]) or "PC Game",
+        "price": price_str,
+        "developer": developers,
+        "publisher": publishers,
+        "release": g.get("released") or "—",
+        "description": g.get("description_raw") or "No description available.",
+        "screenshots": screenshots,
+        "store_links": best_one,
+    }
+
+    result = None
+    roast = None
+    cpu_value = request.args.get("cpu", "")
+    gpu_value = request.args.get("gpu", "")
+    ram_value = request.args.get("ram", "")
+    is_deck = request.args.get("deck") == "1"
+
+    if request.args.get("checked") == "1":
+        try:
+            ram = int(ram_value) if ram_value else 0
+        except ValueError:
+            ram = 0
+        result = score_pc(name, cpu_value, gpu_value, ram)
+        if is_deck:
+            result["confidence"] = min(98, result["confidence"] + 6)
+            result["preview_text"] += " (Steam Deck profile)"
+        roast = roast_pc(cpu_value, gpu_value, ram, result["verdict"])
+
+    return render_template(
+        "game.html",
+        game=game,
+        cpus=CPU_LIST, gpus=GPU_LIST,
+        result=result, roast=roast,
+        selected_game=name,
+        cpu_value=cpu_value, gpu_value=gpu_value, ram_value=ram_value,
+        is_deck=is_deck
+    )
+
+@app.route("/game/<int:game_id>/check", methods=["POST"])
+def game_detail_check(game_id):
+    is_deck = request.form.get("deck") == "1"
+    if is_deck:
+        cpu_input = DECK_SPECS["cpu"]
+        gpu_input = DECK_SPECS["gpu"]
+        ram_input = "16"
+        ram = 16
+    else:
+        cpu_input = request.form.get("cpu", "").strip()
+        gpu_input = request.form.get("gpu", "").strip()
+        ram_input = request.form.get("ram", "0").strip()
+        try:
+            ram = int(ram_input) if ram_input else 0
+        except ValueError:
+            ram = 0
+
+    try:
+        g = requests.get(
+            f"https://api.rawg.io/api/games/{game_id}?key={API_KEY}",
+            timeout=6
+        ).json()
+    except Exception:
+        abort(404)
+    name = g.get("name", "Unknown")
+
+    result = score_pc(name, cpu_input, gpu_input, ram)
+    if is_deck:
+        result["confidence"] = min(98, result["confidence"] + 6)
+        result["preview_text"] += " (Steam Deck profile)"
+    roast = roast_pc(cpu_input, gpu_input, ram, result["verdict"])
+    log_event("check", name)
+
+    params = urlencode({
+        "cpu": cpu_input, "gpu": gpu_input, "ram": ram_input,
+        "deck": "1" if is_deck else "0",
+        "checked": "1"
+    })
+    return redirect(f"/game/{game_id}?{params}")
 
 @app.route("/track", methods=["POST"])
 def track():
@@ -411,7 +627,7 @@ def track():
 @app.route("/stats")
 def stats():
     init_db()
-    conn = sqlite3.connect("clicks.db")
+    conn = sqlite3.connect("clicks.db", timeout=10)
     views = conn.execute("SELECT COUNT(*) FROM events WHERE kind='view'").fetchone()[0]
     checks = conn.execute("SELECT COUNT(*) FROM events WHERE kind='check'").fetchone()[0]
     clicks = conn.execute("SELECT COUNT(*) FROM events WHERE kind='store_click'").fetchone()[0]
