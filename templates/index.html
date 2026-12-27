@@ -20,47 +20,28 @@
       grid-template-columns: 1.1fr 1fr;
       gap: 24px;
       align-items: center;
-      margin-bottom: 26px;
+      margin-bottom: 24px;
     }
     .hero h1 {
-      font-size: 42px;
-      line-height: 1.05;
-      margin: 0 0 12px;
-      font-weight: 800;
-      color: #fff;
+      font-size: 42px; line-height: 1.05; margin: 0 0 12px;
+      font-weight: 800; color: #fff;
     }
     .hero h1 span { color: #ff8575; display: block; }
     .hero p { color: #9fb0cc; margin: 0 0 18px; font-size: 15px; }
     .hero-btns { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn-primary {
-      background: #ffb3a1;
-      color: #111;
-      padding: 12px 18px;
-      border-radius: 10px;
-      font-weight: 700;
-      text-decoration: none;
-      border: none;
-      cursor: pointer;
-      font-size: 14px;
+      background: #ffb3a1; color: #111; padding: 12px 18px;
+      border-radius: 10px; font-weight: 700; text-decoration: none;
+      border: none; cursor: pointer; font-size: 14px;
     }
     .btn-outline {
-      background: transparent;
-      color: #fff;
-      padding: 12px 18px;
-      border-radius: 10px;
-      font-weight: 700;
-      border: 1px solid #435270;
-      text-decoration: none;
-      cursor: pointer;
-      font-size: 14px;
+      background: transparent; color: #fff; padding: 12px 18px;
+      border-radius: 10px; font-weight: 700; border: 1px solid #435270;
+      text-decoration: none; cursor: pointer; font-size: 14px;
     }
-
     .featured-card {
-      background: #101827;
-      border: 1px solid #25324a;
-      border-radius: 14px;
-      overflow: hidden;
-      box-shadow: 0 12px 30px rgba(0,0,0,0.45);
+      background: #101827; border: 1px solid #25324a; border-radius: 14px;
+      overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,0.45);
     }
     .featured-card img { width: 100%; height: 190px; object-fit: cover; display: block; }
     .featured-meta {
@@ -71,11 +52,8 @@
 
     /* HARDWARE PANEL */
     .hardware-panel {
-      background: #101827;
-      border: 1px solid #25324a;
-      border-radius: 14px;
-      padding: 18px;
-      margin-bottom: 28px;
+      background: #101827; border: 1px solid #25324a;
+      border-radius: 14px; padding: 18px; margin-bottom: 24px;
     }
     .hardware-panel h3 { margin: 0 0 10px; font-size: 15px; color: #fff; }
     .quick-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
@@ -84,12 +62,9 @@
       background: #16233a; color: #cfe0ff; font-size: 12px; cursor: pointer;
     }
     .pill:hover { border-color: #ff8575; color: #fff; }
-
     .hw-grid {
-      display: grid;
-      grid-template-columns: 1.2fr 1.2fr 1fr auto;
-      gap: 10px;
-      align-items: end;
+      display: grid; grid-template-columns: 1.2fr 1.2fr 1fr auto;
+      gap: 10px; align-items: end;
     }
     .hw-field label { display: block; font-size: 11px; color: #93a7c7; margin-bottom: 4px; font-weight: 700; }
     .hw-field input, .hw-field select {
@@ -100,11 +75,10 @@
       padding: 11px 18px; border-radius: 8px; border: none;
       background: #ffb3a1; color: #111; font-weight: 800; cursor: pointer; font-size: 13px;
     }
-    .import-row {
-      display: flex; gap: 12px; align-items: center; margin-bottom: 12px; font-size: 13px;
-    }
+    .import-row { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; font-size: 13px; }
     .import-link {
-      color: #ff9b8a; font-weight: 700; cursor: pointer; background: none; border: none; padding: 0; font-size: 13px;
+      color: #ff9b8a; font-weight: 700; cursor: pointer;
+      background: none; border: none; padding: 0; font-size: 13px;
     }
 
     /* CHECKER RESULT */
@@ -127,10 +101,10 @@
       border: 1px solid #30466c;
     }
 
-    /* BROWSE */
+    /* BROWSE HEAD */
     .browse-head {
       display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 10px; margin-bottom: 12px;
+      flex-wrap: wrap; gap: 10px; margin-bottom: 10px;
     }
     .browse-head h2 { margin: 0; font-size: 26px; color: #fff; }
     .search-inline { display: flex; gap: 6px; }
@@ -143,35 +117,97 @@
       background: #ffb3a1; color: #111; font-weight: 700; cursor: pointer;
     }
 
+    /* TABS + SORT ROW */
     .tabs-row {
-      display: flex; gap: 16px; border-bottom: 1px solid #22304a;
-      padding-bottom: 8px; margin-bottom: 16px; font-size: 14px;
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 10px;
+      border-bottom: 1px solid #22304a; padding-bottom: 10px; margin-bottom: 14px;
     }
-    .tabs-row a {
-      color: #8fa3c2; text-decoration: none; font-weight: 600;
-    }
-    .tabs-row a.active { color: #ff8575; border-bottom: 2px solid #ff8575; padding-bottom: 7px; }
+    .left-tabs { display: flex; gap: 16px; font-size: 14px; }
+    .left-tabs a { color: #b9cae3; text-decoration: none; font-weight: 600; }
+    .left-tabs a.active { color: #ff8575; border-bottom: 2px solid #ff8575; padding-bottom: 8px; }
 
+    .sort-row { display: flex; align-items: center; gap: 10px; font-size: 12px; flex-wrap: wrap; }
+    .sort-row span { color: #8fa3c2; }
+    .sort-row a {
+      color: #9fb0cc; text-decoration: none; font-weight: 600;
+      padding: 5px 10px; border-radius: 14px;
+    }
+    .sort-row a.active {
+      color: #ff8575; border: 1px solid #ff8575; background: rgba(255,133,117,0.08);
+    }
+
+    /* BROWSE BY GENRE */
+    .genre-title {
+      display: flex; justify-content: space-between; align-items: center;
+      font-size: 13px; font-weight: 700; color: #dfe9f8; margin-bottom: 10px;
+    }
+    .genre-row {
+      display: flex; gap: 10px; overflow-x: auto; padding-bottom: 12px; margin-bottom: 16px;
+    }
+    .genre-pill {
+      flex: 0 0 auto; display: flex; align-items: center; gap: 8px;
+      padding: 8px 14px; border-radius: 10px;
+      background: #101827; border: 1px solid #25324a;
+      color: #dbe7f7; text-decoration: none; font-size: 13px; font-weight: 600;
+    }
+    .genre-pill:hover, .genre-pill.active { border-color: #ff8575; color: #fff; }
+    .genre-icon {
+      width: 26px; height: 26px; border-radius: 6px; background: #1c2c47;
+      display: inline-flex; align-items: center; justify-content: center; font-size: 14px;
+    }
+
+    /* GAME CARDS */
     .grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
-      gap: 16px;
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: 16px;
     }
     .card {
-      background: #101827; border: 1px solid #22304a;
-      border-radius: 12px; overflow: hidden; display: flex; flex-direction: column;
+      background: #101827; border: 1px solid #22304a; border-radius: 12px;
+      overflow: hidden; display: flex; flex-direction: column;
     }
-    .card img { width: 100%; height: 130px; object-fit: cover; background: #162033; }
+    .card img { width: 100%; height: 135px; object-fit: cover; background: #162033; }
     .card-body { padding: 10px 12px; display: flex; flex-direction: column; flex: 1; }
-    .card h3 { margin: 0 0 6px; font-size: 15px; color: #fff; }
-    .card-meta { display: flex; justify-content: space-between; font-size: 11px; color: #8fa3c2; margin-bottom: 6px; }
-    .card p { font-size: 12px; color: #7cc4ff; margin: 0 0 10px; }
+    .card h3 { margin: 0 0 8px; font-size: 15px; color: #fff; }
+    .card-rating-row {
+      display: flex; justify-content: space-between; align-items: baseline;
+      margin-bottom: 4px;
+    }
+    .rating-pct { font-size: 12px; color: #cfe0ff; font-weight: 700; }
+    .price-tag { font-size: 13px; color: #ff8575; font-weight: 800; }
+    .reviews-count { font-size: 11px; color: #8fa3c2; margin-bottom: 8px; }
+    .card-genres { font-size: 12px; color: #7cc4ff; margin: 0 0 10px; }
     .card-links { display: flex; gap: 6px; flex-wrap: wrap; margin-top: auto; }
     .card-link {
       padding: 6px 8px; border-radius: 6px; font-size: 11px; font-weight: 700;
       background: #1c2c47; color: #fff; text-decoration: none; border: 1px solid #30466c;
     }
     .card-link.green { background: #16a34a; border-color: #16a34a; }
+
+    /* PAGINATION */
+    .pagination {
+      display: flex; justify-content: space-between; align-items: center;
+      margin-top: 22px; padding-top: 14px; border-top: 1px solid #22304a;
+      font-size: 13px; flex-wrap: wrap; gap: 10px;
+    }
+    .page-btn {
+      padding: 8px 14px; border-radius: 8px; border: 1px solid #2b3a56;
+      background: #101827; color: #e6edf7; text-decoration: none; font-weight: 600;
+    }
+    .page-center { display: flex; align-items: center; gap: 8px; color: #b9cae3; }
+    .page-center form { display: flex; gap: 6px; align-items: center; }
+    .page-center input {
+      width: 54px; padding: 7px; border-radius: 6px;
+      border: 1px solid #2b3a56; background: #0b1322; color: #fff; text-align: center;
+    }
+    .page-center button {
+      padding: 7px 12px; border-radius: 6px; border: 1px solid #2b3a56;
+      background: #1c2c47; color: #fff; cursor: pointer; font-weight: 600;
+    }
+
+    .footer-note {
+      margin-top: 18px; font-size: 11px; color: #7f93b2;
+      border-top: 1px solid #182338; padding-top: 12px;
+    }
 
     /* MODAL */
     .modal-bg {
@@ -216,7 +252,7 @@
       <img src="{{ featured_game.image }}" alt="">
       <div class="featured-meta">
         <span>{{ featured_game.name }}</span>
-        <small style="color:#ff8575;">Another game</small>
+        <a href="/" style="color:#ff8575; text-decoration:none; font-size:12px;">Another game</a>
       </div>
     </div>
   </div>
@@ -314,11 +350,11 @@
   </div>
   {% endif %}
 
-  <!-- BROWSE GAMES -->
+  <!-- BROWSE HEAD -->
   <div id="browse" class="browse-head">
     <div>
       <h2>Browse games</h2>
-      <small style="color:#8fa3c2;">{{ games|length }} games loaded</small>
+      <small style="color:#8fa3c2;">{{ total_count }} games</small>
     </div>
     <form class="search-inline" method="GET">
       <input name="q" value="{{ query }}" placeholder="Find a game by title">
@@ -326,23 +362,51 @@
     </form>
   </div>
 
+  <!-- TABS + SORT -->
   <div class="tabs-row">
-    <a href="/?tab=all" class="{% if tab == 'all' %}active{% endif %}">All games</a>
-    <a href="/?tab=free" class="{% if tab == 'free' %}active{% endif %}">Free to play</a>
-    <a href="/?tab=indie" class="{% if tab == 'indie' %}active{% endif %}">Indie</a>
+    <div class="left-tabs">
+      <a href="/?tab=all&sort={{ sort }}&genre={{ genre }}" class="{% if tab == 'all' %}active{% endif %}">All games</a>
+      <a href="/?tab=free&sort={{ sort }}&genre={{ genre }}" class="{% if tab == 'free' %}active{% endif %}">Free to play</a>
+      <a href="/?tab=indie&sort={{ sort }}&genre={{ genre }}" class="{% if tab == 'indie' %}active{% endif %}">Indie</a>
+    </div>
+
+    <div class="sort-row">
+      <span>Sort:</span>
+      {% for s_code, s_name in sorts %}
+      <a href="/?tab={{ tab }}&sort={{ s_code }}&genre={{ genre }}&q={{ query }}"
+         class="{% if sort == s_code %}active{% endif %}">{{ s_name }}</a>
+      {% endfor %}
+    </div>
   </div>
 
+  <!-- BROWSE BY GENRE -->
+  <div class="genre-title">
+    <span>Browse by genre</span>
+    <a href="/?tab={{ tab }}&sort={{ sort }}" style="color:#ff8575;text-decoration:none;font-size:12px;">▸ Clear genre</a>
+  </div>
+
+  <div class="genre-row">
+    {% for g_slug, g_name in genres %}
+    <a href="/?genre={{ g_slug }}&tab={{ tab }}&sort={{ sort }}"
+       class="genre-pill {% if genre == g_slug %}active{% endif %}">
+      <span class="genre-icon">🎮</span> {{ g_name }}
+    </a>
+    {% endfor %}
+  </div>
+
+  <!-- GAME GRID -->
   <div class="grid">
     {% for g in games %}
     <div class="card">
       <img src="{{ g.image }}" alt="">
       <div class="card-body">
         <h3>{{ g.name }}</h3>
-        <div class="card-meta">
-          <span>{{ g.rating }}% positive</span>
-          <span>{{ g.reviews }} reviews</span>
+        <div class="card-rating-row">
+          <span class="rating-pct">{{ g.rating }}% positive</span>
+          <span class="price-tag">{{ g.price }}</span>
         </div>
-        <p>{{ g.genres }}</p>
+        <div class="reviews-count">{{ g.reviews }} reviews</div>
+        <p class="card-genres">{{ g.genres }}</p>
         <div class="card-links">
           {% for s in g.store_links[:3] %}
           <a class="card-link {% if loop.index == 1 %}green{% endif %}"
@@ -353,6 +417,37 @@
       </div>
     </div>
     {% endfor %}
+  </div>
+
+  <!-- PAGINATION -->
+  <div class="pagination">
+    <div>
+      {% if page > 1 %}
+      <a class="page-btn" href="/?page={{ page-1 }}&tab={{ tab }}&sort={{ sort }}&genre={{ genre }}&q={{ query }}">‹ Previous</a>
+      {% endif %}
+    </div>
+
+    <div class="page-center">
+      <span>Page {{ page }} of {{ total_pages }}</span>
+      <form method="GET">
+        <input type="hidden" name="tab" value="{{ tab }}">
+        <input type="hidden" name="sort" value="{{ sort }}">
+        <input type="hidden" name="genre" value="{{ genre }}">
+        <input type="hidden" name="q" value="{{ query }}">
+        <input type="number" name="page" min="1" max="{{ total_pages }}" value="{{ page }}">
+        <button type="submit">Go</button>
+      </form>
+    </div>
+
+    <div>
+      {% if page < total_pages %}
+      <a class="page-btn" href="/?page={{ page+1 }}&tab={{ tab }}&sort={{ sort }}&genre={{ genre }}&q={{ query }}">Next ›</a>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="footer-note">
+    List prices are from the indexed snapshot. Check Steam for current pricing and availability.
   </div>
 
   <!-- DXDIAG MODAL -->
@@ -395,7 +490,6 @@
       const reader = new FileReader();
       reader.onload = function(ev) {
         const txt = ev.target.result;
-
         const cpuMatch = txt.match(/Processor:\s*(.+)/i);
         const ramMatch = txt.match(/Memory:\s*(\d+)\s*MB/i);
         const gpuMatch = txt.match(/Card name:\s*(.+)/i);
