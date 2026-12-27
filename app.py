@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request, jsonify
-import requests, re, json, os, sqlite3, random
+import requests, re, json, os, sqlite3, random, math
 
 app = Flask(__name__)
 API_KEY = "f02a7da04d6044b481bf8f2dd3cf8c7d"
@@ -58,6 +58,19 @@ FREE_GAMES = [
     {"name": "Valorant", "tag": "Free-to-Play FPS", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/f/fc/Valorant_logo_-_pink_color_version.svg/512px-Valorant_logo_-_pink_color_version.svg.png", "url": "https://playvalorant.com/"},
     {"name": "CS2", "tag": "Free on Steam", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/6/6b/Counter-Strike_2_logo.svg/512px-Counter-Strike_2_logo.svg.png", "url": "https://store.steampowered.com/app/730/CounterStrike_2/"},
     {"name": "Epic Free Weekly", "tag": "Claim Free Games", "image": "https://upload.wikimedia.org/wikipedia/commons/thumb/2/26/Epic_Games_logo.svg/512px-Epic_Games_logo.svg.png", "url": "https://store.epicgames.com/en-US/free-games"}
+]
+
+GENRES = [
+    ("action", "Action"), ("role-playing-games-rpg", "RPG"),
+    ("strategy", "Strategy"), ("simulation", "Simulation"),
+    ("adventure", "Adventure"), ("puzzle", "Puzzle"),
+    ("racing", "Racing"), ("horror", "Horror")
+]
+
+SORTS = [
+    ("best", "Best Match"), ("popular", "Most Popular"),
+    ("rated", "Highest Rated"), ("newest", "Newest"),
+    ("hidden", "Hidden Gems")
 ]
 
 def init_db():
@@ -188,6 +201,30 @@ def get_youtube_id(game, cpu, ram):
         print("YT ERROR:", e)
     return None
 
+def get_cheapshark_price_map():
+    try:
+        r = requests.get(
+            "https://www.cheapshark.com/api/1.0/deals?storeID=1&pageSize=60&sortBy=Deal Rating",
+            headers=HEADERS, timeout=4
+        ).json()
+        if isinstance(r, list):
+            return {d.get("title", "").lower(): d.get("salePrice") for d in r}
+    except Exception:
+        pass
+    return {}
+
+def match_price(game_name, price_map, tags):
+    tag_names = " ".join([t.get("name", "").lower() for t in (tags or [])])
+    if "free to play" in tag_names or "free-to-play" in tag_names:
+        return "Free to play"
+    low = game_name.lower()
+    if low in price_map:
+        return f"${price_map[low]}"
+    for k, v in price_map.items():
+        if low in k or k in low:
+            return f"${v}"
+    return "Check price"
+
 def get_real_stores(game_name):
     try:
         s_url = f"https://api.rawg.io/api/games?key={API_KEY}&search={requests.utils.quote(game_name)}&page_size=1"
@@ -221,6 +258,13 @@ def index():
 
     q = request.args.get("q", "").strip()
     tab = request.args.get("tab", "all").strip()
+    genre = request.args.get("genre", "").strip()
+    sort = request.args.get("sort", "best").strip()
+    try:
+        page = max(1, int(request.args.get("page", 1)))
+    except Exception:
+        page = 1
+
     games = []
     result = None
     selected_game = None
@@ -233,21 +277,41 @@ def index():
     gpu_input = ""
     ram_input = ""
     featured_game = None
+    total_pages = 1
+    total_count = 0
 
-    url = f"https://api.rawg.io/api/games?key={API_KEY}&platforms=4&page_size=12"
+    page_size = 12
+    url = f"https://api.rawg.io/api/games?key={API_KEY}&platforms=4&page_size={page_size}&page={page}"
+
     if q:
         url += f"&search={q}"
     elif tab == "free":
         url += "&tags=free-to-play"
     elif tab == "indie":
         url += "&genres=indie"
-    else:
-        url += "&ordering=-rating"
+
+    if genre:
+        url += f"&genres={genre}"
+
+    ordering_map = {
+        "popular": "-added",
+        "rated": "-rating",
+        "newest": "-released",
+        "hidden": "-metacritic",
+        "best": ""
+    }
+    ord_val = ordering_map.get(sort, "")
+    if ord_val:
+        url += f"&ordering={ord_val}"
+
+    price_map = get_cheapshark_price_map()
 
     try:
         res = requests.get(url, timeout=5).json()
-        if isinstance(res, dict) and "results" in res:
-            for g in res["results"]:
+        if isinstance(res, dict):
+            total_count = res.get("count", 0)
+            total_pages = max(1, math.ceil(total_count / page_size))
+            for g in (res.get("results") or []):
                 gname = g.get("name", "Unknown")
                 qg = requests.utils.quote(gname)
                 fast_links = [
@@ -256,13 +320,15 @@ def index():
                     {"name": "Humble", "url": f"https://www.humblebundle.com/store/search?search={qg}"},
                     {"name": "G2A", "url": f"https://www.g2a.com/search?query={qg}"}
                 ]
+                price_str = match_price(gname, price_map, g.get("tags") or [])
                 games.append({
                     "name": gname,
                     "slug": g.get("slug", ""),
                     "image": g.get("background_image", ""),
                     "rating": round((g.get("rating", 0) or 0) * 20),
                     "reviews": g.get("ratings_count", 0),
-                    "genres": ", ".join([x.get("name", "") for x in (g.get("genres") or [])[:2]]) or "PC Game",
+                    "price": price_str,
+                    "genres": " · ".join([x.get("name", "") for x in (g.get("genres") or [])[:2]]) or "PC Game",
                     "store_links": fast_links
                 })
             if games:
@@ -308,6 +374,13 @@ def index():
         games=games,
         query=q,
         tab=tab,
+        genre=genre,
+        sort=sort,
+        page=page,
+        total_pages=total_pages,
+        total_count=total_count,
+        genres=GENRES,
+        sorts=SORTS,
         result=result,
         selected_game=selected_game,
         youtube_id=youtube_id,
