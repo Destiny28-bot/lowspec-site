@@ -180,7 +180,7 @@ def get_youtube_id(game, cpu, ram):
     query = f"{game} {cpu} {ram}gb ram gameplay"
     url = f"https://www.youtube.com/results?search_query={requests.utils.quote(query)}"
     try:
-        html = requests.get(url, headers=HEADERS, timeout=10).text
+        html = requests.get(url, headers=HEADERS, timeout=4).text
         match = re.search(r'watch\?v=([a-zA-Z0-9_-]{11})', html)
         if match:
             return match.group(1)
@@ -191,12 +191,10 @@ def get_youtube_id(game, cpu, ram):
 def get_real_stores(game_name):
     try:
         s_url = f"https://api.rawg.io/api/games?key={API_KEY}&search={requests.utils.quote(game_name)}&page_size=1"
-        s_res = requests.get(s_url, timeout=10).json()
+        s_res = requests.get(s_url, timeout=5).json()
         if s_res.get("results"):
-            slug = s_res["results"][0].get("slug")
-            d_url = f"https://api.rawg.io/api/games/{slug}?key={API_KEY}"
-            d_res = requests.get(d_url, timeout=10).json()
-            stores = d_res.get("stores", [])
+            g = s_res["results"][0]
+            stores = g.get("stores") or []
             links = []
             for st in stores:
                 store_obj = st.get("store", {})
@@ -247,10 +245,17 @@ def index():
         url += "&ordering=-rating"
 
     try:
-        res = requests.get(url, timeout=10).json()
+        res = requests.get(url, timeout=5).json()
         if isinstance(res, dict) and "results" in res:
             for g in res["results"]:
                 gname = g.get("name", "Unknown")
+                qg = requests.utils.quote(gname)
+                fast_links = [
+                    {"name": "Steam", "url": f"https://store.steampowered.com/search/?term={qg}"},
+                    {"name": "Fanatical", "url": f"https://www.fanatical.com/en/search?search={qg}"},
+                    {"name": "Humble", "url": f"https://www.humblebundle.com/store/search?search={qg}"},
+                    {"name": "G2A", "url": f"https://www.g2a.com/search?query={qg}"}
+                ]
                 games.append({
                     "name": gname,
                     "slug": g.get("slug", ""),
@@ -258,7 +263,7 @@ def index():
                     "rating": round((g.get("rating", 0) or 0) * 20),
                     "reviews": g.get("ratings_count", 0),
                     "genres": ", ".join([x.get("name", "") for x in (g.get("genres") or [])[:2]]) or "PC Game",
-                    "store_links": get_real_stores(gname)
+                    "store_links": fast_links
                 })
             if games:
                 featured_game = games[0]
@@ -285,7 +290,7 @@ def index():
 
         try:
             f_url = f"https://api.rawg.io/api/games?key={API_KEY}&search={requests.utils.quote(game_name_input)}&page_size=1"
-            f_res = requests.get(f_url, timeout=10).json()
+            f_res = requests.get(f_url, timeout=5).json()
             if f_res.get("results"):
                 fg = f_res["results"][0]
                 featured_game = {
