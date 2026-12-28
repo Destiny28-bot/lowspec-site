@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <title>{{ game.name }} — Pixelport 👾</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Can your PC run {{ game.name }}? Check specs, FPS estimates, and links.">
+  <meta name="description" content="Can your PC run {{ game.name }}? Download guide, specs, and links.">
   <style>
     * { box-sizing: border-box; }
     body {
@@ -60,6 +60,55 @@
     .about-box h3 { margin: 0 0 10px; color: #fff; font-size: 16px; }
     .about-box p { font-size: 13px; color: #b9cae3; line-height: 1.65; white-space: pre-line; margin: 0; }
 
+    .download-box {
+      background: #150e12;
+      border: 1px solid #4a1d26;
+      border-radius: 14px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .download-head {
+      display: flex; justify-content: space-between; align-items: center;
+      flex-wrap: wrap; gap: 12px;
+      padding-bottom: 14px; border-bottom: 1px solid #3a1620;
+      margin-bottom: 14px;
+    }
+    .download-head h3 { margin: 0 0 6px; font-size: 18px; color: #fff; }
+    .dl-sizes { display: flex; gap: 14px; font-size: 12px; color: #cfe0ff; flex-wrap: wrap; }
+    .dl-sizes b { color: #ff8575; }
+    .dl-section { margin-top: 14px; }
+    .dl-section h4 { margin: 0 0 8px; font-size: 13px; color: #ffb3a1; text-transform: uppercase; letter-spacing: 0.5px; }
+    .dl-list { margin: 0 0 0 18px; padding: 0; font-size: 12px; color: #cfe0ff; line-height: 1.6; }
+    .dl-note {
+      background: #1a2238;
+      border: 1px solid #2c3d5c;
+      border-left: 4px solid #ffb3a1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+      color: #cfe0ff;
+      margin-bottom: 12px;
+      line-height: 1.5;
+    }
+    .dl-mirror-row {
+      display: flex; align-items: center; gap: 10px;
+      margin-bottom: 8px; flex-wrap: wrap;
+    }
+    .dl-host { font-size: 12px; font-weight: 700; color: #fff; min-width: 130px; }
+    .dl-links { display: flex; gap: 6px; flex-wrap: wrap; }
+    .dl-mirror-link {
+      padding: 6px 12px; border-radius: 6px;
+      background: #b91c1c; border: 1px solid #dc2626;
+      color: #fff; font-size: 11px; font-weight: 800; text-decoration: none;
+    }
+    .dl-mirror-link:hover { background: #991b1b; color: #fff; }
+    .dl-torrent-btn {
+      display: inline-block; padding: 9px 14px; border-radius: 8px;
+      background: #1c2c47; border: 1px solid #30466c;
+      color: #cfe0ff; font-weight: 700; font-size: 12px; text-decoration: none;
+    }
+    .dl-torrent-btn:hover { background: #24395c; color: #fff; }
+
     .footer { margin-top: 30px; padding-top: 16px; border-top: 1px solid #182338; font-size: 12px; color: #8fa3c2; }
     .socials a { color: #cfe0ff; text-decoration: none; font-weight: 700; margin-left: 12px; }
 
@@ -111,17 +160,14 @@
           {% if not game.is_free %}
           <a class="buy-btn" href="{{ game.steam_url }}" target="_blank">Steam</a>
           {% endif %}
-          {% if false %}
           <a class="buy-btn dl-buy" href="#download">
             {% if game.is_free %}Free Download{% else %}Download{% endif %}
           </a>
-          {% endif %}
         </div>
       </div>
     </div>
   </div>
 
-  {% if false %}
   {% if game.download and game.download.found %}
   <div class="download-box" id="download">
     <div class="download-head">
@@ -170,7 +216,15 @@
     </div>
     {% endif %}
   </div>
-  {% endif %}
+  {% else %}
+  <div class="download-box" id="download">
+    <div class="download-head">
+      <h3>⬇️ Free / Direct Download</h3>
+    </div>
+    <div class="dl-note">
+      No repack found for this title yet. Check the Steam page above or watch the tutorial.
+    </div>
+  </div>
   {% endif %}
 
   <div class="about-box">
