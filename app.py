@@ -329,9 +329,13 @@ def match_price(game_name, price_map, tags):
     return "Check price"
 
 def steam_search_url(game_name):
-    return f"https://store.steampowered.com/search/?term={requests.utils.quote(game_name)}"
+    q = requests.utils.quote(game_name)
+    aff = os.environ.get("STEAM_AFFILIATE_ID")
+    base = f"https://store.steampowered.com/search/?term={q}"
+    return f"{base}&u={aff}" if aff else base
 
 def get_download_details(game_name):
+    """Pull repack metadata + mirror links. Only found=True if real mirrors/torrent exist."""
     def _fn():
         empty = {"found": False, "repack_size": None, "original_size": None, "features": [], "mirrors": [], "torrent": None}
         q = requests.utils.quote(game_name.strip())
@@ -405,6 +409,10 @@ def get_download_details(game_name):
                 if m_mag:
                     torrent = m_mag.group(1)
 
+            # ONLY mark found if real download links exist
+            if not mirrors and not torrent:
+                return empty
+
             return {
                 "found": True,
                 "repack_size": repack_size,
@@ -459,7 +467,6 @@ def index():
         url += "&tags=free-to-play"
     elif tab == "indie":
         url += "&genres=indie"
-
     if genre:
         url += f"&genres={genre}"
 
