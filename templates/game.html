@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <title>{{ game.name }} — Pixelport 👾</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Can your PC run {{ game.name }}? Download guide, specs, and links.">
+  <meta name="description" content="Can your PC run {{ game.name }}? Check specs, FPS estimates, and links.">
   <style>
     * { box-sizing: border-box; }
     body {
@@ -160,9 +160,9 @@
           {% if not game.is_free %}
           <a class="buy-btn" href="{{ game.steam_url }}" target="_blank">Steam</a>
           {% endif %}
-          <a class="buy-btn dl-buy" href="#download">
-            {% if game.is_free %}Free Download{% else %}Download{% endif %}
-          </a>
+          {% if game.download and game.download.found %}
+          <a class="buy-btn dl-buy" href="#download">Download</a>
+          {% endif %}
         </div>
       </div>
     </div>
@@ -215,15 +215,6 @@
       <a class="dl-torrent-btn" href="{{ game.download.torrent }}" target="_blank" rel="noopener">🧲 Torrent / Magnet</a>
     </div>
     {% endif %}
-  </div>
-  {% else %}
-  <div class="download-box" id="download">
-    <div class="download-head">
-      <h3>⬇️ Free / Direct Download</h3>
-    </div>
-    <div class="dl-note">
-      No repack found for this title yet. Check the Steam page above or watch the tutorial.
-    </div>
   </div>
   {% endif %}
 
