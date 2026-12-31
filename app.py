@@ -3,7 +3,7 @@ from urllib.parse import urlencode
 import requests, re, json, os, sqlite3, random, math, time, html as _html
 
 app = Flask(__name__)
-API_KEY = os.environ.get("RAWG_KEY", "f02a7da04d6044b481bf8f2dd3cf8c7d")
+API_KEY = os.environ.get("RAWG_KEY", "8129cb0c509b4c8d8ecb01dc6f5df8b1")
 HEADERS = {"User-Agent": "Pixelport/1.0 (low-spec game checker)"}
 
 _CACHE = {}
