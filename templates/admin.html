@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Admin — Pixelport</title>
+  <style>
+    body { margin:0; font-family: system-ui, sans-serif; background:#0a0e17; color:#e6edf7; }
+    .wrap { max-width: 1200px; margin: 0 auto; padding: 24px; }
+    h1 { color:#fff; font-size:22px; }
+    .tabs { display:flex; gap:10px; margin-bottom:14px; }
+    .tabs a { padding:7px 14px; border-radius:8px; border:1px solid #2b3a56; color:#cfe0ff; text-decoration:none; font-size:13px; font-weight:700; }
+    .tabs a.active { background:#ffb3a1; color:#111; border-color:#ffb3a1; }
+    table { width:100%; border-collapse:collapse; background:#101827; border:1px solid #25324a; border-radius:12px; overflow:hidden; }
+    th, td { padding:10px 12px; text-align:left; font-size:12px; border-bottom:1px solid #1b2740; }
+    th { color:#8fa3c2; background:#0d1525; font-weight:700; }
+    .btn { padding:5px 10px; border-radius:6px; border:none; cursor:pointer; font-size:11px; font-weight:800; }
+    .approve { background:#16a34a; color:#fff; }
+    .reject { background:#b91c1c; color:#fff; }
+    .empty { padding:24px; text-align:center; color:#8fa3c2; }
+  </style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Pixelport Admin — FPS Reports</h1>
+  <div class="tabs">
+    <a href="/admin?key={{ key }}&status=pending" class="{% if status == 'pending' %}active{% endif %}">Pending ({{ counts.get('pending', 0) }})</a>
+    <a href="/admin?key={{ key }}&status=approved" class="{% if status == 'approved' %}active{% endif %}">Approved ({{ counts.get('approved', 0) }})</a>
+    <a href="/admin?key={{ key }}&status=rejected" class="{% if status == 'rejected' %}active{% endif %}">Rejected ({{ counts.get('rejected', 0) }})</a>
+  </div>
+
+  {% if reports %}
+  <table>
+    <tr>
+      <th>ID</th><th>Game</th><th>CPU</th><th>GPU</th><th>RAM</th><th>Preset</th><th>FPS</th><th>When</th><th>Action</th>
+    </tr>
+    {% for r in reports %}
+    <tr>
+      <td>{{ r.id }}</td>
+      <td><a href="/game/{{ r.game_id }}" style="color:#7cc4ff;">{{ r.game_name }}</a></td>
+      <td>{{ r.cpu }}</td>
+      <td>{{ r.gpu }}</td>
+      <td>{{ r.ram }} GB</td>
+      <td>{{ r.preset }}</td>
+      <td><strong>{{ r.fps }}</strong></td>
+      <td>{{ r.ts }}</td>
+      <td>
+        {% if r.status != 'approved' %}
+        <form method="POST" action="/admin/{{ r.id }}/approve" style="display:inline;">
+          <input type="hidden" name="key" value="{{ key }}">
+          <button class="btn approve">Approve</button>
+        </form>
+        {% endif %}
+        {% if r.status != 'rejected' %}
+        <form method="POST" action="/admin/{{ r.id }}/reject" style="display:inline;">
+          <input type="hidden" name="key" value="{{ key }}">
+          <button class="btn reject">Reject</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+  {% else %}
+  <div class="empty">No reports in this bucket.</div>
+  {% endif %}
+</div>
+</body>
+</html>
