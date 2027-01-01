@@ -109,6 +109,41 @@
     }
     .dl-torrent-btn:hover { background: #24395c; color: #fff; }
 
+    .report-box {
+      background: #101827;
+      border: 1px solid #25324a;
+      border-radius: 14px;
+      padding: 20px;
+      margin: 20px 0;
+    }
+    .report-box h3 { margin: 0 0 10px; color: #fff; font-size: 16px; }
+    .report-note {
+      background: #0d2a17; border: 1px solid #16a34a; color: #86efac;
+      padding: 8px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 12px;
+    }
+    .report-form {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 8px;
+      align-items: end;
+    }
+    .report-form input, .report-form select {
+      width: 100%; padding: 9px; border-radius: 7px;
+      border: 1px solid #2b3a56; background: #0b1322;
+      color: #fff; font-size: 12px;
+    }
+    .report-form button {
+      padding: 9px 14px; border-radius: 7px; border: none;
+      background: #ffb3a1; color: #111; font-weight: 800; cursor: pointer; font-size: 12px;
+    }
+    .report-list { margin-top: 16px; }
+    .report-list h4 { margin: 0 0 8px; color: #ffb3a1; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .report-row {
+      background: #0d1626; border: 1px solid #22304a; border-radius: 8px;
+      padding: 8px 12px; font-size: 12px; color: #cfe0ff; margin-bottom: 6px;
+    }
+    .report-row strong { color: #4ade80; }
+
     .footer { margin-top: 30px; padding-top: 16px; border-top: 1px solid #182338; font-size: 12px; color: #8fa3c2; }
     .socials a { color: #cfe0ff; text-decoration: none; font-weight: 700; margin-left: 12px; }
 
@@ -117,6 +152,7 @@
       .detail-top { grid-template-columns: 1fr; }
       .tutorial-video-wrap { height: 220px; }
       .tutorial-steps { grid-template-columns: 1fr; }
+      .report-form { grid-template-columns: 1fr 1fr; }
     }
   </style>
 </head>
@@ -227,6 +263,44 @@
   </div>
   {% endif %}
 
+  <div class="report-box" id="report">
+    <h3>📊 Report your FPS</h3>
+    {% if report_sent %}
+    <div class="report-note">✅ Thanks — your report is pending review.</div>
+    {% endif %}
+    <form class="report-form" method="POST" action="/game/{{ game.id }}/report">
+      <input name="cpu" placeholder="CPU (e.g. i5-10400)" required>
+      <input name="gpu" placeholder="GPU (e.g. UHD 620)" required>
+      <select name="ram" required>
+        <option value="">RAM</option>
+        <option value="4">4 GB</option>
+        <option value="8">8 GB</option>
+        <option value="16">16 GB</option>
+        <option value="32">32 GB</option>
+      </select>
+      <select name="preset" required>
+        <option value="">Preset</option>
+        <option value="720p Low">720p Low</option>
+        <option value="1080p Medium">1080p Medium</option>
+        <option value="1080p High">1080p High</option>
+        <option value="1440p Ultra">1440p Ultra</option>
+      </select>
+      <input name="fps" type="number" min="1" max="500" placeholder="FPS" required>
+      <button type="submit">Submit</button>
+    </form>
+
+    {% if reports %}
+    <div class="report-list">
+      <h4>Community FPS reports</h4>
+      {% for cpu, gpu, ram, preset, fps, ts in reports %}
+      <div class="report-row">
+        <strong>{{ fps }} FPS</strong> · {{ preset }} · {{ cpu }} + {{ gpu }} + {{ ram }}GB
+      </div>
+      {% endfor %}
+    </div>
+    {% endif %}
+  </div>
+
   <div class="about-box">
     <h3>About the game</h3>
     <p>{{ game.description }}</p>
@@ -238,6 +312,7 @@
       <div class="socials">
         <a href="https://youtube.com/@yourchannel" target="_blank">YouTube</a>
         <a href="https://tiktok.com/@yourchannel" target="_blank">TikTok</a>
+        <a href="/privacy">Privacy</a>
       </div>
     </div>
   </div>
