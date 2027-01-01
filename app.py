@@ -1,9 +1,10 @@
-from flask import Flask, render_template, request, jsonify, abort, redirect
+from flask import Flask, render_template, request, jsonify, abort, redirect, url_for
 from urllib.parse import urlencode
 import requests, re, json, os, sqlite3, random, math, time, html as _html
 
 app = Flask(__name__)
 API_KEY = os.environ.get("RAWG_KEY", "8129cb0c509b4c8d8ecb01dc6f5df8b1")
+ADMIN_KEY = os.environ.get("ADMIN_KEY", "pixelport-admin")
 HEADERS = {"User-Agent": "Pixelport/1.0 (low-spec game checker)"}
 
 _CACHE = {}
@@ -94,6 +95,17 @@ def init_db():
     conn.execute("PRAGMA journal_mode=WAL")
     conn.execute("""CREATE TABLE IF NOT EXISTS events
         (id INTEGER PRIMARY KEY, kind TEXT, detail TEXT,
+         ts DATETIME DEFAULT CURRENT_TIMESTAMP)""")
+    conn.execute("""CREATE TABLE IF NOT EXISTS fps_reports
+        (id INTEGER PRIMARY KEY,
+         game_id INTEGER,
+         game_name TEXT,
+         cpu TEXT,
+         gpu TEXT,
+         ram INTEGER,
+         preset TEXT,
+         fps INTEGER,
+         status TEXT DEFAULT 'pending',
          ts DATETIME DEFAULT CURRENT_TIMESTAMP)""")
     conn.commit()
     conn.close()
@@ -234,52 +246,50 @@ def suggest_upgrade(cpu, gpu, ram, weak):
 
 def roast_pc(cpu, gpu, ram, verdict):
     ram = int(ram)
+    cpu, gpu = cpu.lower(), gpu.lower()
     if "SMOOTHLY" in verdict:
-        return random.choice([
-            "Okay rich boy, your PC can run it. Go touch grass before the frames get too smooth.",
-            "Look at you flexing real hardware. Don't let it overheat celebrating.",
-            "Solid rig. You get a pass today — no roast for the rich.",
-            "Your PC said easy. Must be nice having money for once.",
-            "Damn, it actually runs smooth. Did you steal this from NASA?",
-            "High settings 60 FPS? Bro is playing on easy mode while we suffer.",
-            "Your computer just whispered 'I got this.' Respect.",
-            "Clean build, smooth frames — don't let it get to your head."
-        ])
-    if "PLAYABLE" in verdict:
-        return random.choice([
-            "Congrats, it runs! Just don't breathe near the keyboard while it loads.",
-            "Playable, if you enjoy 30 FPS and praying to the gaming gods it doesn't crash.",
-            "It'll run — on low settings and high anxiety. Lower everything and accept your fate.",
-            "You can play it, but turn graphics down before your laptop starts a jet engine concert.",
-            "Technically playable. Turn off shadows and pray to the FPS gods.",
-            "Medium settings? More like medium hopes and low expectations.",
-            "It runs, but your fan is about to file for overtime."
-        ])
-    if ram <= 2:
-        return random.choice([
-            "Two gigabytes of RAM? Bro your PC is running on hopes and prayers. Throw it in the bin.",
-            "2GB RAM? Even your toaster is stronger than this thing.",
-            "2GB RAM? Your computer has to choose between running the game and running Windows."
-        ])
-    if ram <= 4:
-        return random.choice([
-            "Four gigs of RAM? Opening Chrome alone is cardio for this thing. Stop embarrassing yourself.",
-            "4GB RAM? You can either open the game or your browser, not both.",
-            "4GB RAM in 2026? That's not a gaming PC, that's a PowerPoint machine."
-        ])
-    if any(x in cpu.lower() for x in ["celeron", "pentium", "athlon", "n4020", "n100", "n95"]):
-        return random.choice([
-            "That CPU is so old it belongs in a museum, not a gaming setup. Stop playing yourself.",
-            "That CPU has no right being near modern games. It's going to explode.",
-            "Your CPU is fighting for its life just reading the game title."
-        ])
-    if any(x in gpu.lower() for x in ["intel hd", "uhd", "integrated"]):
-        return random.choice([
-            "Integrated graphics? Bro this game is going to turn your laptop into a toaster and cook your dinner.",
-            "Integrated GPU? You're about to get 12 FPS and a side of burnt thighs.",
-            "That integrated graphics chip is going to melt trying to render the main menu."
-        ])
-    return "This PC is going to cough smoke trying to run that game. Upgrade or suffer in silence."
+        lines = [
+            "Your PC said easy. Must be nice.",
+            "Damn, it runs smooth. Did you steal this from NASA?",
+            "No roast today. Your hardware has lawyers.",
+            "You came here to flex, not to check.",
+            "Even your fan is relaxed. Disgusting.",
+            "Go play before your frames get bored.",
+        ]
+    elif "PLAYABLE" in verdict:
+        lines = [
+            "It'll run, on low settings and high anxiety.",
+            "30 FPS and a prayer. Classic.",
+            "Your fan is about to file for overtime.",
+            "Medium settings? More like medium hopes.",
+            "Playable, the way a flat tyre is driveable.",
+            "It runs. Just don't breathe on it.",
+        ]
+    elif ram <= 4:
+        lines = [
+            f"{ram}GB of RAM? Pick one: the game or your browser.",
+            "That's not a gaming PC, it's a PowerPoint machine.",
+            "Even Minesweeper asked for a lighter workload.",
+        ]
+    elif any(x in cpu for x in ["celeron", "pentium", "athlon", "n4020", "n100", "n95"]):
+        lines = [
+            "Your CPU is fighting for its life reading the game title.",
+            "That processor was built for spreadsheets, and it knows it.",
+            "Your CPU just checked the minimum specs and filed a complaint.",
+        ]
+    elif any(x in gpu for x in ["intel hd", "uhd", "integrated"]):
+        lines = [
+            "Integrated graphics? Your laptop is about to become a toaster.",
+            "You'll get 12 FPS and a side of burnt thighs.",
+            "That chip renders frames and sends them by post.",
+        ]
+    else:
+        lines = [
+            "This PC will cough smoke trying to run that.",
+            "Your laptop read the requirements and started crying.",
+            "The loading screen is the whole experience.",
+        ]
+    return random.choice(lines)
 
 def fetch_yt_id(game, cpu, ram):
     def _fn():
@@ -333,7 +343,6 @@ def steam_search_url(game_name):
     return f"https://store.steampowered.com/search/?term={q}"
 
 def get_download_details(game_name):
-    """Original logic: pull repack metadata + mirrors."""
     def _fn():
         empty = {"found": False, "repack_size": None, "original_size": None, "features": [], "mirrors": [], "torrent": None}
         q = requests.utils.quote(game_name.strip())
@@ -419,6 +428,20 @@ def get_download_details(game_name):
             print("DOWNLOAD DETAILS ERROR:", e)
             return empty
     return cached(f"download:{game_name.lower().strip()}", 3600, _fn)
+
+def get_approved_reports(game_id):
+    try:
+        conn = sqlite3.connect("clicks.db", timeout=10)
+        rows = conn.execute(
+            "SELECT cpu, gpu, ram, preset, fps, ts FROM fps_reports WHERE game_id=? AND status='approved' ORDER BY ts DESC LIMIT 10",
+            (game_id,)
+        ).fetchall()
+        conn.close()
+        return rows
+    except Exception:
+        return []
+
+# ---------- ROUTES ----------
 
 @app.route("/", methods=["GET", "POST"])
 def index():
@@ -577,7 +600,6 @@ def game_detail(game_id):
     tags = g.get("tags") or []
     price_map = get_cheapshark_price_map()
     price_str = match_price(name, price_map, tags)
-    screenshots = [s.get("image") for s in (g.get("screenshots") or [])[:3]]
     developers = ", ".join([d.get("name", "") for d in (g.get("developers") or [])]) or "—"
     publishers = ", ".join([p.get("name", "") for p in (g.get("publishers") or [])]) or "—"
 
@@ -593,79 +615,91 @@ def game_detail(game_id):
         "publisher": publishers,
         "release": g.get("released") or "—",
         "description": g.get("description_raw") or "No description available.",
-        "screenshots": screenshots,
         "steam_url": steam_search_url(name),
         "is_free": is_free_game(name, tags),
         "download": get_download_details(name),
     }
 
-    result = None
-    roast = None
-    cpu_value = request.args.get("cpu", "")
-    gpu_value = request.args.get("gpu", "")
-    ram_value = request.args.get("ram", "")
-    is_deck = request.args.get("deck") == "1"
-
-    if request.args.get("checked") == "1":
-        try:
-            ram = int(ram_value) if ram_value else 0
-        except ValueError:
-            ram = 0
-        result = score_pc(name, cpu_value, gpu_value, ram)
-        if is_deck:
-            result["confidence"] = min(98, result["confidence"] + 6)
-            result["preview_text"] += " (Steam Deck profile)"
-        roast = roast_pc(cpu_value, gpu_value, ram, result["verdict"])
+    reports = get_approved_reports(game_id)
 
     return render_template(
         "game.html",
         game=game,
-        cpus=CPU_LIST, gpus=GPU_LIST,
-        result=result, roast=roast,
-        selected_game=name,
-        cpu_value=cpu_value, gpu_value=gpu_value, ram_value=ram_value,
-        is_deck=is_deck
+        reports=reports,
+        report_sent=(request.args.get("report") == "sent"),
     )
 
-@app.route("/game/<int:game_id>/check", methods=["POST"])
-def game_detail_check(game_id):
-    is_deck = request.form.get("deck") == "1"
-    if is_deck:
-        cpu_input = DECK_SPECS["cpu"]
-        gpu_input = DECK_SPECS["gpu"]
-        ram_input = "16"
-        ram = 16
-    else:
-        cpu_input = request.form.get("cpu", "").strip()
-        gpu_input = request.form.get("gpu", "").strip()
-        ram_input = request.form.get("ram", "0").strip()
-        try:
-            ram = int(ram_input) if ram_input else 0
-        except ValueError:
-            ram = 0
-
+@app.route("/game/<int:game_id>/report", methods=["POST"])
+def submit_fps_report(game_id):
+    init_db()
     try:
-        g = requests.get(
-            f"https://api.rawg.io/api/games/{game_id}?key={API_KEY}",
-            timeout=6
-        ).json()
-    except Exception:
-        abort(404)
-    name = g.get("name", "Unknown")
+        cpu = request.form.get("cpu", "").strip()[:120]
+        gpu = request.form.get("gpu", "").strip()[:120]
+        ram = int(request.form.get("ram", "0") or 0)
+        preset = request.form.get("preset", "").strip()[:60]
+        fps = int(request.form.get("fps", "0") or 0)
+        if not cpu or not gpu or not preset or fps <= 0:
+            return redirect(f"/game/{game_id}?report=invalid")
+        try:
+            g = requests.get(f"https://api.rawg.io/api/games/{game_id}?key={API_KEY}", timeout=6).json()
+            gname = g.get("name", f"Game {game_id}")
+        except Exception:
+            gname = f"Game {game_id}"
+        conn = sqlite3.connect("clicks.db", timeout=10)
+        conn.execute(
+            "INSERT INTO fps_reports (game_id, game_name, cpu, gpu, ram, preset, fps) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (game_id, gname, cpu, gpu, ram, preset, fps)
+        )
+        conn.commit()
+        conn.close()
+        log_event("fps_report", f"{gname}:{cpu}/{gpu}/{ram}GB/{preset}/{fps}fps")
+    except Exception as e:
+        print("REPORT ERROR:", e)
+    return redirect(f"/game/{game_id}?report=sent")
 
-    result = score_pc(name, cpu_input, gpu_input, ram)
-    if is_deck:
-        result["confidence"] = min(98, result["confidence"] + 6)
-        result["preview_text"] += " (Steam Deck profile)"
-    roast = roast_pc(cpu_input, gpu_input, ram, result["verdict"])
-    log_event("check", name)
+@app.route("/privacy")
+def privacy():
+    return render_template("privacy.html")
 
-    params = urlencode({
-        "cpu": cpu_input, "gpu": gpu_input, "ram": ram_input,
-        "deck": "1" if is_deck else "0",
-        "checked": "1"
-    })
-    return redirect(f"/game/{game_id}?{params}")
+@app.route("/admin")
+def admin():
+    init_db()
+    key = request.args.get("key", "")
+    if key != ADMIN_KEY:
+        return render_template("admin_login.html", bad=True), 401
+
+    status = request.args.get("status", "pending")
+    conn = sqlite3.connect("clicks.db", timeout=10)
+    rows = conn.execute(
+        "SELECT id, game_id, game_name, cpu, gpu, ram, preset, fps, status, ts FROM fps_reports WHERE status=? ORDER BY ts DESC LIMIT 100",
+        (status,)
+    ).fetchall()
+    counts = dict(conn.execute("SELECT status, COUNT(*) FROM fps_reports GROUP BY status").fetchall())
+    conn.close()
+
+    reports = []
+    for r in rows:
+        reports.append({
+            "id": r[0], "game_id": r[1], "game_name": r[2],
+            "cpu": r[3], "gpu": r[4], "ram": r[5],
+            "preset": r[6], "fps": r[7], "status": r[8], "ts": r[9]
+        })
+    return render_template("admin.html", reports=reports, key=key, status=status, counts=counts)
+
+@app.route("/admin/<int:report_id>/<action>", methods=["POST"])
+def admin_action(report_id, action):
+    init_db()
+    key = request.form.get("key", request.args.get("key", ""))
+    if key != ADMIN_KEY:
+        abort(403)
+    new_status = {"approve": "approved", "reject": "rejected", "pending": "pending"}.get(action)
+    if not new_status:
+        abort(400)
+    conn = sqlite3.connect("clicks.db", timeout=10)
+    conn.execute("UPDATE fps_reports SET status=? WHERE id=?", (new_status, report_id))
+    conn.commit()
+    conn.close()
+    return redirect(f"/admin?key={key}&status={new_status}")
 
 @app.route("/track", methods=["POST"])
 def track():
@@ -680,8 +714,9 @@ def stats():
     views = conn.execute("SELECT COUNT(*) FROM events WHERE kind='view'").fetchone()[0]
     checks = conn.execute("SELECT COUNT(*) FROM events WHERE kind='check'").fetchone()[0]
     clicks = conn.execute("SELECT COUNT(*) FROM events WHERE kind='store_click'").fetchone()[0]
+    reports = conn.execute("SELECT COUNT(*) FROM fps_reports").fetchone()[0]
     conn.close()
-    return jsonify({"views": views, "checks": checks, "store_clicks": clicks})
+    return jsonify({"views": views, "checks": checks, "store_clicks": clicks, "fps_reports": reports})
 
 if __name__ == "__main__":
     init_db()
