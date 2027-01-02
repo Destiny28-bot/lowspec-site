@@ -4,7 +4,6 @@
   <meta charset="UTF-8">
   <title>{{ game.name }} — Pixelport 👾</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Can your PC run {{ game.name }}? Check specs, FPS estimates, and links.">
   <style>
     * { box-sizing: border-box; }
     body {
@@ -14,32 +13,33 @@
       color: #e6edf7; min-height: 100vh;
     }
     .wrap { max-width: 1400px; margin: 0 auto; padding: 0 28px 50px; }
-
     .back-link { display: inline-block; margin: 20px 0 16px; color: #9fb0cc; text-decoration: none; font-size: 13px; font-weight: 600; }
     .back-link:hover { color: #ff8575; }
-
     .detail-top { display: grid; grid-template-columns: 1.5fr 1fr; gap: 24px; margin-bottom: 26px; align-items: start; }
 
     .tutorial-head { display: flex; justify-content: space-between; align-items: center; margin: 0 0 10px; }
     .tutorial-head h3 { margin: 0; font-size: 16px; color: #fff; }
-
     .tutorial-video-wrap {
-      position: relative; width: 100%; height: 340px;
+      position: relative; width: 100%; height: 300px;
       border-radius: 14px; overflow: hidden;
       border: 2px solid #4ade80; background: #0b1322;
     }
-    .tutorial-video-wrap iframe {
-      position: absolute; inset: 0; width: 100%; height: 100%; border: none;
-    }
+    .tutorial-video-wrap.steam-tut { border-color: #66c0f4; }
+    .tutorial-video-wrap iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: none; }
 
-    .tutorial-steps {
-      display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 12px;
+    .screenshots-head { display: flex; justify-content: space-between; align-items: center; margin: 18px 0 10px; }
+    .screenshots-head h3 { margin: 0; font-size: 15px; color: #fff; }
+    .shot-arrows { display: flex; gap: 6px; }
+    .shot-arrow { width: 30px; height: 30px; border-radius: 8px; border: 1px solid #2c3d5c; background: #101827; color: #cfe0ff; cursor: pointer; }
+    .screenshots-strip { display: flex; gap: 10px; overflow-x: auto; padding-bottom: 6px; }
+    .screenshots-strip img, .screenshot-fallback {
+      width: 220px; height: 130px; border-radius: 10px; border: 1px solid #22304a;
+      object-fit: cover; flex-shrink: 0; background: #101c30;
     }
-    .tutorial-step {
-      background: #101c30; border: 1px solid #22304a; border-radius: 10px; padding: 10px 12px;
-      font-size: 12px; color: #cfe0ff; line-height: 1.45;
+    .screenshot-fallback {
+      display: flex; align-items: center; justify-content: center;
+      font-size: 12px; color: #8fa3c2; text-align: center; padding: 10px;
     }
-    .tutorial-step b { color: #ff8575; display: block; margin-bottom: 4px; }
 
     .info-panel { background: #101827; border: 1px solid #25324a; border-radius: 14px; padding: 18px; }
     .info-panel h1 { margin: 0 0 6px; font-size: 28px; color: #fff; line-height: 1.1; }
@@ -50,9 +50,19 @@
     .meta-row span:first-child { color: #8fa3c2; }
     .meta-row span:last-child { color: #e6edf7; font-weight: 600; }
 
+    .setup-panel { background: #0d1626; border: 1px solid #22304a; border-radius: 10px; padding: 12px; margin-top: 14px; }
+    .setup-panel h4 { margin: 0 0 6px; color: #fff; font-size: 14px; }
+    .setup-panel .setup-line { font-size: 12px; color: #9fb0cc; margin-bottom: 8px; }
+    .setup-spec { display: flex; justify-content: space-between; font-size: 12px; padding: 3px 0; color: #cfe0ff; }
+    .setup-spec .ok { color: #4ade80; }
+    .setup-spec .partial { color: #ffb3a1; }
+    .setup-spec .bad { color: #ff4d5a; }
+
     .price-row { display: flex; justify-content: space-between; align-items: center; margin-top: 16px; gap: 10px; flex-wrap: wrap; }
     .price-big { font-size: 22px; font-weight: 800; color: #fff; }
     .buy-btn { padding: 11px 18px; border-radius: 8px; background: #ffb3a1; color: #111; font-weight: 800; text-decoration: none; font-size: 13px; border: none; cursor: pointer; }
+    .steam-btn { background: #66c0f4; color: #0b1322; }
+    .steam-btn:hover { background: #4aa8df; }
     .dl-buy { background: #b91c1c; color: #fff; }
     .dl-buy:hover { background: #991b1b; }
 
@@ -61,88 +71,34 @@
     .about-box p { font-size: 13px; color: #b9cae3; line-height: 1.65; white-space: pre-line; margin: 0; }
 
     .download-box {
-      background: #150e12;
-      border: 1px solid #4a1d26;
-      border-radius: 14px;
-      padding: 20px;
-      margin: 20px 0;
+      background: #150e12; border: 1px solid #4a1d26; border-radius: 14px;
+      padding: 20px; margin: 20px 0;
     }
-    .download-head {
-      display: flex; justify-content: space-between; align-items: center;
-      flex-wrap: wrap; gap: 12px;
-      padding-bottom: 14px; border-bottom: 1px solid #3a1620;
-      margin-bottom: 14px;
-    }
+    .download-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; padding-bottom: 14px; border-bottom: 1px solid #3a1620; margin-bottom: 14px; }
     .download-head h3 { margin: 0 0 6px; font-size: 18px; color: #fff; }
     .dl-sizes { display: flex; gap: 14px; font-size: 12px; color: #cfe0ff; flex-wrap: wrap; }
     .dl-sizes b { color: #ff8575; }
     .dl-section { margin-top: 14px; }
     .dl-section h4 { margin: 0 0 8px; font-size: 13px; color: #ffb3a1; text-transform: uppercase; letter-spacing: 0.5px; }
     .dl-list { margin: 0 0 0 18px; padding: 0; font-size: 12px; color: #cfe0ff; line-height: 1.6; }
-    .dl-note {
-      background: #1a2238;
-      border: 1px solid #2c3d5c;
-      border-left: 4px solid #ffb3a1;
-      padding: 10px 12px;
-      border-radius: 8px;
-      font-size: 12px;
-      color: #cfe0ff;
-      margin-bottom: 12px;
-      line-height: 1.5;
-    }
-    .dl-mirror-row {
-      display: flex; align-items: center; gap: 10px;
-      margin-bottom: 8px; flex-wrap: wrap;
-    }
+    .dl-note { background: #1a2238; border: 1px solid #2c3d5c; border-left: 4px solid #ffb3a1; padding: 10px 12px; border-radius: 8px; font-size: 12px; color: #cfe0ff; margin-bottom: 12px; line-height: 1.5; }
+    .dl-mirror-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; flex-wrap: wrap; }
     .dl-host { font-size: 12px; font-weight: 700; color: #fff; min-width: 130px; }
     .dl-links { display: flex; gap: 6px; flex-wrap: wrap; }
-    .dl-mirror-link {
-      padding: 6px 12px; border-radius: 6px;
-      background: #b91c1c; border: 1px solid #dc2626;
-      color: #fff; font-size: 11px; font-weight: 800; text-decoration: none;
-    }
+    .dl-mirror-link { padding: 6px 12px; border-radius: 6px; background: #b91c1c; border: 1px solid #dc2626; color: #fff; font-size: 11px; font-weight: 800; text-decoration: none; }
     .dl-mirror-link:hover { background: #991b1b; color: #fff; }
-    .dl-torrent-btn {
-      display: inline-block; padding: 9px 14px; border-radius: 8px;
-      background: #1c2c47; border: 1px solid #30466c;
-      color: #cfe0ff; font-weight: 700; font-size: 12px; text-decoration: none;
-    }
+    .dl-torrent-btn { display: inline-block; padding: 9px 14px; border-radius: 8px; background: #1c2c47; border: 1px solid #30466c; color: #cfe0ff; font-weight: 700; font-size: 12px; text-decoration: none; }
     .dl-torrent-btn:hover { background: #24395c; color: #fff; }
 
-    .report-box {
-      background: #101827;
-      border: 1px solid #25324a;
-      border-radius: 14px;
-      padding: 20px;
-      margin: 20px 0;
-    }
-    .report-box h3 { margin: 0 0 10px; color: #fff; font-size: 16px; }
-    .report-note {
-      background: #0d2a17; border: 1px solid #16a34a; color: #86efac;
-      padding: 8px 12px; border-radius: 8px; font-size: 12px; margin-bottom: 12px;
-    }
-    .report-form {
-      display: grid;
-      grid-template-columns: repeat(6, 1fr);
-      gap: 8px;
-      align-items: end;
-    }
-    .report-form input, .report-form select {
-      width: 100%; padding: 9px; border-radius: 7px;
-      border: 1px solid #2b3a56; background: #0b1322;
-      color: #fff; font-size: 12px;
-    }
-    .report-form button {
-      padding: 9px 14px; border-radius: 7px; border: none;
-      background: #ffb3a1; color: #111; font-weight: 800; cursor: pointer; font-size: 12px;
-    }
-    .report-list { margin-top: 16px; }
-    .report-list h4 { margin: 0 0 8px; color: #ffb3a1; font-size: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
-    .report-row {
-      background: #0d1626; border: 1px solid #22304a; border-radius: 8px;
-      padding: 8px 12px; font-size: 12px; color: #cfe0ff; margin-bottom: 6px;
-    }
-    .report-row strong { color: #4ade80; }
+    .report-box { background: #101827; border: 1px solid #25324a; border-radius: 14px; padding: 18px; margin-top: 18px; }
+    .report-box h3 { margin: 0 0 10px; color: #fff; font-size: 15px; }
+    .report-box form { display: grid; grid-template-columns: 1fr 1fr 100px 140px 90px auto; gap: 8px; }
+    .report-box input, .report-box select { padding: 9px; border-radius: 7px; border: 1px solid #2b3a56; background: #0b1322; color: #fff; font-size: 12px; }
+    .report-box button { padding: 9px 14px; border-radius: 7px; border: none; background: #ffb3a1; color: #111; font-weight: 800; cursor: pointer; font-size: 12px; }
+    .report-note { color: #4ade80; font-size: 12px; margin-bottom: 8px; }
+    .report-list { margin-top: 14px; }
+    .report-list h4 { margin: 0 0 8px; font-size: 13px; color: #ffb3a1; text-transform: uppercase; }
+    .report-row { padding: 6px 0; border-bottom: 1px solid #1b2740; font-size: 12px; color: #cfe0ff; }
 
     .footer { margin-top: 30px; padding-top: 16px; border-top: 1px solid #182338; font-size: 12px; color: #8fa3c2; }
     .socials a { color: #cfe0ff; text-decoration: none; font-weight: 700; margin-left: 12px; }
@@ -151,8 +107,7 @@
       .wrap { padding: 0 14px 30px; }
       .detail-top { grid-template-columns: 1fr; }
       .tutorial-video-wrap { height: 220px; }
-      .tutorial-steps { grid-template-columns: 1fr; }
-      .report-form { grid-template-columns: 1fr 1fr; }
+      .report-box form { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -163,21 +118,39 @@
 
   <div class="detail-top">
     <div>
-      <div class="tutorial-head">
-        <h3>🎬 How to download (AI Tutorial)</h3>
-      </div>
+      {% if game.is_free %}
+      <div class="tutorial-head"><h3>🎬 How to download (Free Tutorial)</h3></div>
       <div class="tutorial-video-wrap">
-        <!-- REPLACE dQw4w9WgXcQ WITH YOUR OWN YOUTUBE VIDEO ID -->
-        <iframe
-          src="https://www.youtube.com/embed/dQw4w9WgXcQ"
-          title="How to download tutorial"
-          allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-          allowfullscreen></iframe>
+        <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+                title="How to download tutorial"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen></iframe>
       </div>
-      <div class="tutorial-steps">
-        <div class="tutorial-step"><b>1. Pick ONE host</b>Choose DataNodes or FuckingFast.</div>
-        <div class="tutorial-step"><b>2. Download ALL parts</b>Part 1, 2, 3... all from same host.</div>
-        <div class="tutorial-step"><b>3. Extract Part 1</b>WinRAR / 7-Zip → Install & play.</div>
+      {% else %}
+      <div class="tutorial-head"><h3>🎬 How to buy & download on Steam</h3></div>
+      <div class="tutorial-video-wrap steam-tut">
+        <iframe src="https://www.youtube.com/embed/dQw4w9WgXcQ"
+                title="How to buy on Steam tutorial"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen></iframe>
+      </div>
+      {% endif %}
+
+      <div class="screenshots-head">
+        <h3>Gameplay screenshots</h3>
+        <div class="shot-arrows">
+          <button class="shot-arrow" onclick="scrollShots(-240)">‹</button>
+          <button class="shot-arrow" onclick="scrollShots(240)">›</button>
+        </div>
+      </div>
+      <div class="screenshots-strip" id="shots">
+        {% for s in game.screenshots %}
+          {% if s %}
+          <img src="{{ s }}" alt="screenshot">
+          {% else %}
+          <div class="screenshot-fallback">Screenshot unavailable</div>
+          {% endif %}
+        {% endfor %}
       </div>
     </div>
 
@@ -190,21 +163,36 @@
       <div class="meta-row"><span>Publisher</span><span>{{ game.publisher }}</span></div>
       <div class="meta-row"><span>Release date</span><span>{{ game.release }}</span></div>
 
+      {% if result %}
+      <div class="setup-panel">
+        <h4>Example PC</h4>
+        <span class="badge {{ result.tier }}">{{ result.badge }}</span>
+        <div class="setup-line">{{ cpu_value }} · {{ gpu_value }} · {{ ram_value }} GiB RAM</div>
+        <div class="setup-spec"><span>CPU</span><span class="ok">✓ {{ result.verdict }}</span></div>
+        <div class="setup-spec"><span>Graphics</span><span class="partial">~ {{ 'Meets minimum' if 'SMOOTHLY' in result.verdict else 'Partial' }}</span></div>
+        <div class="setup-spec"><span>Memory</span><span class="ok">{{ ram_value }} GiB RAM</span></div>
+        <div style="margin-top:10px;font-size:12px;">
+          <a href="/#hardware" style="color:#ff9b8a;text-decoration:none;font-weight:700;">Change specs</a>
+          <span style="color:#5f7395;">·</span>
+          <a href="/?cpu={{ cpu_value }}&gpu={{ gpu_value }}&ram={{ ram_value }}#browse" style="color:#ff9b8a;text-decoration:none;font-weight:700;">All matches</a>
+        </div>
+      </div>
+      {% endif %}
+
       <div class="price-row">
         <div class="price-big">{{ game.price }}</div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
           {% if not game.is_free %}
-          <a class="buy-btn" href="{{ game.steam_url }}" target="_blank">Steam</a>
+          <a class="buy-btn steam-btn" href="{{ game.steam_url }}" target="_blank">View on Steam</a>
+          {% else %}
+          <a class="buy-btn dl-buy" href="#download">Free Download</a>
           {% endif %}
-          <a class="buy-btn dl-buy" href="#download">
-            {% if game.is_free %}Free Download{% else %}Download{% endif %}
-          </a>
         </div>
       </div>
     </div>
   </div>
 
-  {% if game.download and game.download.found %}
+  {% if game.is_free and game.download and game.download.found %}
   <div class="download-box" id="download">
     <div class="download-head">
       <div>
@@ -220,9 +208,7 @@
     <div class="dl-section">
       <h4>Features</h4>
       <ul class="dl-list">
-        {% for f in game.download.features %}
-        <li>{{ f }}</li>
-        {% endfor %}
+        {% for f in game.download.features %}<li>{{ f }}</li>{% endfor %}
       </ul>
     </div>
     {% endif %}
@@ -231,7 +217,7 @@
     <div class="dl-section">
       <h4>Direct Download</h4>
       <div class="dl-note">
-        ⚠️ <strong>Pick ONE host below.</strong> Download <strong>ALL parts</strong> from that host, then extract Part 1 to unpack the game. Don't mix hosts.
+        ⚠️ <strong>Pick ONE host below.</strong> Download <strong>ALL parts</strong> from that host, then extract Part 1. Don't mix hosts.
       </div>
       {% for m in game.download.mirrors %}
       <div class="dl-mirror-row">
@@ -252,50 +238,32 @@
     </div>
     {% endif %}
   </div>
-  {% else %}
-  <div class="download-box" id="download">
-    <div class="download-head">
-      <h3>⬇️ Free / Direct Download</h3>
-    </div>
-    <div class="dl-note">
-      No repack found for this title yet. Check the Steam page above or watch the tutorial.
-    </div>
-  </div>
   {% endif %}
 
   <div class="report-box" id="report">
     <h3>📊 Report your FPS</h3>
-    {% if report_sent %}
-    <div class="report-note">✅ Thanks — your report is pending review.</div>
-    {% endif %}
-    <form class="report-form" method="POST" action="/game/{{ game.id }}/report">
+    {% if report_sent %}<div class="report-note">✅ Thanks — your report is pending review.</div>{% endif %}
+    <form method="POST" action="/game/{{ game.id }}/report">
       <input name="cpu" placeholder="CPU (e.g. i5-10400)" required>
       <input name="gpu" placeholder="GPU (e.g. UHD 620)" required>
       <select name="ram" required>
         <option value="">RAM</option>
-        <option value="4">4 GB</option>
-        <option value="8">8 GB</option>
-        <option value="16">16 GB</option>
-        <option value="32">32 GB</option>
+        <option>4</option><option>8</option><option>16</option><option>32</option>
       </select>
       <select name="preset" required>
         <option value="">Preset</option>
-        <option value="720p Low">720p Low</option>
-        <option value="1080p Medium">1080p Medium</option>
-        <option value="1080p High">1080p High</option>
-        <option value="1440p Ultra">1440p Ultra</option>
+        <option>720p Low</option><option>1080p Medium</option>
+        <option>1080p High</option><option>1440p Ultra</option>
       </select>
       <input name="fps" type="number" min="1" max="500" placeholder="FPS" required>
-      <button type="submit">Submit</button>
+      <button type="submit">Submit FPS</button>
     </form>
 
     {% if reports %}
     <div class="report-list">
-      <h4>Community FPS reports</h4>
+      <h4>Community reports</h4>
       {% for cpu, gpu, ram, preset, fps, ts in reports %}
-      <div class="report-row">
-        <strong>{{ fps }} FPS</strong> · {{ preset }} · {{ cpu }} + {{ gpu }} + {{ ram }}GB
-      </div>
+      <div class="report-row"><strong>{{ fps }} FPS</strong> · {{ preset }} · {{ cpu }} + {{ gpu }} + {{ ram }}GB</div>
       {% endfor %}
     </div>
     {% endif %}
@@ -308,7 +276,7 @@
 
   <div class="footer">
     <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;">
-      <div>Prices and reviews reflect the indexed Steam snapshot.</div>
+      <div>Prices reflect the live Steam Store API. Check Steam for current pricing.</div>
       <div class="socials">
         <a href="https://youtube.com/@yourchannel" target="_blank">YouTube</a>
         <a href="https://tiktok.com/@yourchannel" target="_blank">TikTok</a>
@@ -317,5 +285,18 @@
     </div>
   </div>
 </div>
+
+<script>
+  function scrollShots(dx) {
+    const s = document.getElementById('shots');
+    if (s) s.scrollBy({left: dx, behavior: 'smooth'});
+  }
+  window.addEventListener('load', () => {
+    if (window.location.hash === '#download') {
+      const el = document.getElementById('download');
+      if (el) setTimeout(() => el.scrollIntoView({behavior: 'smooth', block: 'start'}), 400);
+    }
+  });
+</script>
 </body>
 </html>
