@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <title>Pixelport 👾 — Find Games Your PC Can Actually Run</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Pixelport checks if your PC can run any Steam game. FPS estimates, upgrade advice, and roasts for your potato build.">
+  <meta name="description" content="Pixelport checks if your PC can run any Steam game. Real Steam prices, FPS estimates, upgrade advice, and roasts.">
   <style>
     * { box-sizing: border-box; }
     body {
@@ -35,33 +35,28 @@
     .featured-meta { display: flex; justify-content: space-between; align-items: center; padding: 12px 14px; font-weight: 700; color: #fff; font-size: 14px; }
     .featured-meta span { color: #ff8575; font-size: 12px; }
 
-    .how { background: #0d1525; border: 1px solid #1f2d46; border-radius: 14px; padding: 18px 20px; margin-bottom: 22px; display: none; }
-    .how.open { display: block; }
-    .how h3 { margin: 0 0 10px; color: #fff; font-size: 16px; }
-    .how-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
-    .how-step { background: #101c30; border: 1px solid #22304a; border-radius: 10px; padding: 12px; }
-    .how-step b { color: #ff8575; display: block; margin-bottom: 4px; font-size: 13px; }
-    .how-step p { margin: 0; font-size: 12px; color: #a9bbd6; line-height: 1.5; }
-
     .hardware-panel { background: #101827; border: 1px solid #25324a; border-radius: 14px; padding: 18px; margin-bottom: 22px; }
-    .hw-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; }
+    .hw-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; cursor: pointer; }
     .hw-head h3 { margin: 0; font-size: 15px; color: #fff; }
     .hw-toggle { background: none; border: none; color: #ff8575; font-weight: 700; cursor: pointer; font-size: 13px; }
     .hw-body { display: block; }
     .hw-body.collapsed { display: none; }
-    .quick-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
+    .quick-pills { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .quick-label { font-size: 12px; color: #8fa3c2; margin-right: 4px; }
     .pill { padding: 6px 10px; border-radius: 7px; border: 1px solid #2c3d5c; background: #16233a; color: #cfe0ff; font-size: 12px; cursor: pointer; }
     .pill:hover { border-color: #ff8575; color: #fff; }
-    .hw-grid { display: grid; grid-template-columns: 1.2fr 1.2fr 1fr auto; gap: 10px; align-items: end; }
+    .hw-grid { display: grid; grid-template-columns: 1.3fr 1.3fr 1fr auto; gap: 10px; align-items: end; }
     .hw-field label { display: block; font-size: 11px; color: #93a7c7; margin-bottom: 4px; font-weight: 700; }
     .hw-field input, .hw-field select { width: 100%; padding: 11px; border-radius: 8px; border: 1px solid #2b3a56; background: #0b1322; color: #fff; font-size: 13px; }
-    .hw-field input:disabled, .hw-field select:disabled { opacity: 0.5; }
     .find-btn { padding: 11px 18px; border-radius: 8px; border: none; background: #ffb3a1; color: #111; font-weight: 800; cursor: pointer; font-size: 13px; }
     .import-row { display: flex; gap: 12px; align-items: center; margin-bottom: 12px; font-size: 13px; }
     .import-link { color: #ff9b8a; font-weight: 700; cursor: pointer; background: none; border: none; padding: 0; font-size: 13px; }
-
     .deck-toggle { display: flex; align-items: center; gap: 8px; margin-top: 12px; padding: 10px 12px; background: #0d1626; border: 1px solid #22304a; border-radius: 8px; font-size: 13px; color: #cfe0ff; cursor: pointer; }
     .deck-toggle input { accent-color: #ff8575; }
+    .win-settings { margin-top: 10px; font-size: 12px; color: #9fb0cc; }
+    .win-settings label { display: flex; align-items: center; gap: 6px; cursor: pointer; }
+    .win-settings input { accent-color: #ff8575; }
+    .csv-hint { font-size: 10px; color: #ff8575; margin-left: 4px; }
 
     .preview-box { background: #101827; border: 1px solid #25324a; border-radius: 14px; padding: 16px; margin-bottom: 22px; }
     .result-box { background: #0d1626; border-left: 5px solid #4ade80; padding: 12px 14px; border-radius: 10px; margin: 10px 0; font-size: 14px; }
@@ -82,28 +77,43 @@
 
     .browse-head { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; margin-bottom: 10px; }
     .browse-head h2 { margin: 0; font-size: 26px; color: #fff; }
-    .search-inline { display: flex; gap: 6px; }
-    .search-inline input { padding: 10px 12px; border-radius: 8px; border: 1px solid #2b3a56; background: #0b1322; color: #fff; width: 220px; }
-    .search-inline button { padding: 10px 16px; border-radius: 8px; border: none; background: #ffb3a1; color: #111; font-weight: 700; cursor: pointer; }
+    .browse-sub { color: #8fa3c2; font-size: 13px; margin-top: 4px; }
+    .export-row { display: flex; gap: 12px; font-size: 12px; margin-top: 6px; }
+    .export-row a { color: #ff9b8a; text-decoration: none; font-weight: 700; cursor: pointer; }
 
     .tabs-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px; border-bottom: 1px solid #22304a; padding-bottom: 10px; margin-bottom: 14px; }
     .left-tabs { display: flex; gap: 16px; font-size: 14px; align-items: center; flex-wrap: wrap; }
     .left-tabs a.tab-link { color: #b9cae3; text-decoration: none; font-weight: 600; }
     .left-tabs a.tab-link.active { color: #ff8575; border-bottom: 2px solid #ff8575; padding-bottom: 8px; }
-    .tab-search { display: flex; gap: 4px; margin-left: 10px; }
-    .tab-search input { padding: 7px 10px; border-radius: 7px; border: 1px solid #2b3a56; background: #0b1322; color: #fff; font-size: 12px; width: 170px; }
+    .tab-search { display: flex; gap: 4px; margin-left: 10px; position: relative; }
+    .tab-search input { padding: 7px 10px; border-radius: 7px; border: 1px solid #2b3a56; background: #0b1322; color: #fff; font-size: 12px; width: 200px; }
     .tab-search button { padding: 7px 11px; border-radius: 7px; border: none; background: #1c2c47; color: #cfe0ff; font-weight: 700; cursor: pointer; font-size: 12px; }
-    .tab-search button:hover { background: #24395c; color: #fff; }
+    .suggestions {
+      position: absolute; top: 100%; left: 0; right: 0; background: #0d1525;
+      border: 1px solid #2b3a56; border-radius: 8px; z-index: 30;
+      max-height: 220px; overflow-y: auto; display: none; margin-top: 4px;
+    }
+    .suggestions.open { display: block; }
+    .suggestion-item { padding: 8px 10px; font-size: 12px; color: #cfe0ff; cursor: pointer; }
+    .suggestion-item:hover { background: #16233a; color: #fff; }
 
     .sort-row { display: flex; align-items: center; gap: 10px; font-size: 12px; flex-wrap: wrap; }
     .sort-row span { color: #8fa3c2; }
     .sort-row a { color: #9fb0cc; text-decoration: none; font-weight: 600; padding: 5px 10px; border-radius: 14px; }
     .sort-row a.active { color: #ff8575; border: 1px solid #ff8575; background: rgba(255,133,117,0.08); }
 
-    .genre-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; padding-bottom: 12px; margin-bottom: 16px; width: 100%; }
+    .genre-row { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 10px; padding-bottom: 12px; margin-bottom: 12px; width: 100%; }
     .genre-pill { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 12px; background: #101827; border: 1px solid #25324a; color: #dbe7f7; text-decoration: none; font-size: 13px; font-weight: 700; min-width: 0; }
     .genre-pill:hover, .genre-pill.active { border-color: #ff8575; color: #fff; }
     .genre-thumb { width: 36px; height: 36px; border-radius: 8px; object-fit: cover; background: #1c2c47; flex-shrink: 0; }
+
+    .setup-bar {
+      display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+      background: #0d1626; border: 1px solid #22304a; border-radius: 10px;
+      padding: 10px 14px; margin-bottom: 14px; font-size: 12px; color: #9fb0cc;
+    }
+    .setup-bar strong { color: #ff8575; }
+    .setup-bar a { color: #ff9b8a; font-weight: 700; text-decoration: none; }
 
     .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 18px; }
     .card { background: #101827; border: 1px solid #22304a; border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; transition: transform .15s, border-color .15s; }
@@ -112,10 +122,16 @@
     .card img { width: 100%; height: 135px; object-fit: cover; background: #162033; display: block; }
     .card-body { padding: 12px 14px; display: flex; flex-direction: column; flex: 1; }
     .card h3 { margin: 0 0 6px; font-size: 15px; color: #fff; }
+    .free-label { font-size: 11px; color: #ff8575; font-weight: 700; margin-bottom: 2px; }
     .card-rating-row { display: flex; justify-content: space-between; align-items: baseline; margin-bottom: 4px; }
     .rating-pct { font-size: 12px; color: #cfe0ff; font-weight: 700; }
     .price-tag { font-size: 14px; color: #ff8575; font-weight: 800; }
     .reviews-count { font-size: 11px; color: #8fa3c2; margin-bottom: 6px; }
+    .badge { display: inline-flex; align-items: center; gap: 6px; padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 700; margin-bottom: 6px; width: fit-content; border: 1px solid #2c3d5c; color: #cfe0ff; }
+    .badge::before { content: "•"; color: #ff8575; }
+    .badge.likely { border-color: #4ade80; color: #b7f7c9; }
+    .badge.tweaks { border-color: #ffb3a1; color: #ffd5c9; }
+    .badge.hard { border-color: #ff4d5a; color: #ffb0b6; }
     .card-genres { font-size: 12px; color: #7cc4ff; margin: 0 0 10px; }
     .card-links { display: flex; gap: 6px; margin-top: auto; flex-wrap: wrap; }
     .card-link { padding: 7px 12px; border-radius: 6px; font-size: 11px; font-weight: 800; background: #16a34a; color: #fff; text-decoration: none; border: none; }
@@ -150,7 +166,6 @@
       .hero { grid-template-columns: 1fr; }
       .hero h1 { font-size: 32px; }
       .hw-grid { grid-template-columns: 1fr; }
-      .how-steps { grid-template-columns: 1fr; }
       .grid { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); }
       .genre-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .nav-links { gap: 12px; font-size: 12px; }
@@ -168,19 +183,18 @@
       <span class="brand-icon">👾</span> Pixelport
     </a>
     <div class="nav-links">
-      <a href="#" onclick="toggleHow(event)">How It Works</a>
-      <a href="#browse">Browse</a>
-      <a href="#" onclick="toggleHardware(event)">Add Your Specs</a>
+      <a href="#browse">Browse games</a>
+      <a href="/privacy">Privacy</a>
     </div>
   </nav>
 
   <div class="hero">
     <div>
       <h1>Find Steam games <span>for your PC</span></h1>
-      <p>Pixelport checks if your potato can run it — with FPS estimates, upgrade advice, and a roast you didn't ask for. 👾</p>
+      <p>Explore by genre or add your PC specs to check compatibility. Real Steam prices + instant verdicts.</p>
       <div class="hero-btns">
         <a class="btn-primary" href="#browse">Browse games</a>
-        <button class="btn-outline" onclick="toggleHardware(event)">Add your specs</button>
+        <button class="btn-outline" onclick="toggleHardware()">Edit your specs</button>
       </div>
     </div>
     <div class="featured-card">
@@ -192,173 +206,100 @@
     </div>
   </div>
 
-  <div id="how-box" class="how">
-    <h3>How Pixelport works</h3>
-    <div class="how-steps">
-      <div class="how-step"><b>1. Add your specs</b><p>Type your CPU, GPU, and RAM — or import a dxdiag file. We build your hardware profile.</p></div>
-      <div class="how-step"><b>2. Pick a game</b><p>Search or browse 500k+ PC games. We match it against your build.</p></div>
-      <div class="how-step"><b>3. Get the verdict</b><p>Confidence %, FPS estimates, settings to turn off, cheapest upgrade, and a roast.</p></div>
-    </div>
-  </div>
-
-  <div class="hardware-panel">
-    <div class="hw-head">
+  <div class="hardware-panel" id="hardware">
+    <div class="hw-head" onclick="toggleHardware()">
       <h3>Your hardware</h3>
-      <button class="hw-toggle" onclick="toggleHardware(event)" id="hw-toggle-btn">Add your specs ▾</button>
+      <button class="hw-toggle" id="hw-toggle-btn" onclick="event.stopPropagation();toggleHardware()">Edit your specs ▾</button>
     </div>
     <div id="hw-body" class="hw-body collapsed">
       <div class="import-row">
-        <button type="button" class="import-link" onclick="openModal()">Import Windows specs (dxdiag)</button>
-        <button type="button" class="import-link" onclick="autoFillPC()">Try auto-detect</button>
+        <button type="button" class="import-link" onclick="openModal()">Import Windows specs</button>
+        <button type="button" class="import-link" onclick="tryExample()">Try an example</button>
       </div>
 
       <div class="quick-pills">
-        <button type="button" class="pill" onclick="setPills('Intel Core i5-10400','Intel UHD 620','8')">Intel UHD 620 (8 GB)</button>
+        <span class="quick-label">Quick setups:</span>
+        <button type="button" class="pill" onclick="setPills('Intel Core i5-10400','Intel UHD Graphics 620','8')">Intel UHD 620 (8 GB)</button>
         <button type="button" class="pill" onclick="setPills('Intel Core i7-1165G7','Intel Iris Xe','16')">Intel Iris Xe (16 GB)</button>
         <button type="button" class="pill" onclick="setPills('Intel Core i5-2500K','Intel HD Graphics 4000','4')">Intel HD 4000 (4 GB)</button>
         <button type="button" class="pill" onclick="setPills('AMD Ryzen 5 3600','AMD Radeon Vega 8','8')">Radeon Vega 8 (8 GB)</button>
-        <button type="button" class="pill" onclick="setPills('Intel N100','Intel UHD 620','8')">Intel N100 (8 GB)</button>
+        <button type="button" class="pill" onclick="setPills('Intel N100','Intel UHD Graphics 620','8')">Intel N100 (8 GB)</button>
       </div>
 
       <div id="detected-info" style="font-size:12px;color:#9aa7bd;margin-bottom:10px;display:none;"></div>
 
-      <form method="POST">
+      <form method="GET" action="/#browse" id="spec-form">
         <div class="hw-grid">
           <div class="hw-field">
-            <label>Processor</label>
+            <label>Processor <span class="csv-hint">CSV</span></label>
             <input id="cpu-input" name="cpu" list="cpu-list" value="{{ cpu_value }}" placeholder="Search CPU models">
             <datalist id="cpu-list">
               {% for c in cpus %}<option value="{{ c }}"></option>{% endfor %}
             </datalist>
           </div>
           <div class="hw-field">
-            <label>Graphics card</label>
+            <label>Graphics card <span class="csv-hint">CSV</span></label>
             <input id="gpu-input" name="gpu" list="gpu-list" value="{{ gpu_value }}" placeholder="Search GPU models">
             <datalist id="gpu-list">
               {% for g in gpus %}<option value="{{ g }}"></option>{% endfor %}
             </datalist>
           </div>
           <div class="hw-field">
-            <label>System memory</label>
+            <label>System memory <span class="csv-hint">CSV</span></label>
             <select id="ram-select" name="ram">
               <option value="">Choose RAM</option>
-              <option value="2" {% if ram_value == '2' %}selected{% endif %}>2 GB</option>
-              <option value="4" {% if ram_value == '4' %}selected{% endif %}>4 GB</option>
-              <option value="8" {% if ram_value == '8' %}selected{% endif %}>8 GB</option>
-              <option value="16" {% if ram_value == '16' %}selected{% endif %}>16 GB</option>
-              <option value="32" {% if ram_value == '32' %}selected{% endif %}>32 GB</option>
+              <option value="4" {% if ram_value == '4' %}selected{% endif %}>4 GiB</option>
+              <option value="8" {% if ram_value == '8' %}selected{% endif %}>8 GiB</option>
+              <option value="16" {% if ram_value == '16' %}selected{% endif %}>16 GiB</option>
+              <option value="32" {% if ram_value == '32' %}selected{% endif %}>32 GiB</option>
             </select>
           </div>
           <button class="find-btn" type="submit">Find games</button>
         </div>
 
-        <label class="deck-toggle">
-          <input type="checkbox" name="deck" value="1" id="deck-check"
-                 onchange="toggleDeck(this)" {% if is_deck %}checked{% endif %}>
-          <span>🎮 Check as <strong>Steam Deck / Handheld</strong> (ignores specs above)</span>
-        </label>
-
-        <div style="margin-top:12px;">
-          <label style="font-size:11px;color:#93a7c7;font-weight:700;">Game to check</label>
-          <input name="game" list="game-list" value="{{ game_value }}" placeholder="Type game name (e.g. GTA V, PES 2017)" required
-            style="width:100%;margin-top:4px;padding:11px;border-radius:8px;border:1px solid #2b3a56;background:#0b1322;color:#fff;">
-          <datalist id="game-list">
-            {% for g in game_list %}<option value="{{ g }}"></option>{% endfor %}
-          </datalist>
+        <div class="win-settings">
+          <label><input type="checkbox" checked> Windows 10/11 DirectX runtime</label>
         </div>
+
+        <label class="deck-toggle">
+          <input type="checkbox" name="deck" value="1" id="deck-check" onchange="toggleDeck(this)" {% if is_deck %}checked{% endif %}>
+          <span>🎮 Check as <strong>Steam Deck / Handheld</strong></span>
+        </label>
       </form>
     </div>
   </div>
 
-  {% if result %}
-  <div class="preview-box">
-    {% if youtube_id %}
-    <iframe width="100%" height="220"
-      src="https://www.youtube.com/embed/{{ youtube_id }}"
-      title="Gameplay preview" frameborder="0"
-      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-      allowfullscreen style="border-radius:8px;margin-bottom:10px;"></iframe>
-    {% endif %}
-
-    <div class="result-box">
-      <strong>{{ selected_game }} — {{ result.verdict }}</strong><br>
-      Recommended: <strong>{{ result.settings }}</strong><br>
-      {{ result.preview_text }}
-      <div class="conf-bar"><div class="conf-fill" style="width: {{ result.confidence }}%;"></div></div>
-      <div style="font-size:11px;color:#9fb0cc;margin-top:4px;">Confidence: {{ result.confidence }}%</div>
-
-      {% if result.fps_raw %}
-      <div class="fps-slider-box" data-fps-raw="{{ result.fps_raw }}">
-        <label>🎚️ FPS Slider — drag to see your frames</label>
-        <select id="fps-res">
-          <option value="1.0">720p Low</option>
-          <option value="0.7" selected>1080p Medium</option>
-          <option value="0.45">1080p High</option>
-          <option value="0.28">1440p Ultra</option>
-        </select>
-        <input type="range" id="fps-res-range" min="0" max="3" value="1" step="1" oninput="updateFps()">
-        <div class="fps-live">Estimated FPS<b id="fps-live-num">{{ result.fps_raw }}</b></div>
-      </div>
-      {% endif %}
-
-      {% if result.upgrade %}
-      <div class="upgrade-box">
-        💡 <strong>Cheapest upgrade:</strong> {{ result.upgrade.tip }}
-      </div>
-      {% endif %}
-
-      {% if result.turn_off %}
-      <div style="margin-top:8px;font-size:12px;color:#cfe0ff;"><strong>Turn these off for FPS:</strong>
-        <ul class="turnoff-list">
-          {% for t in result.turn_off %}<li>{{ t }}</li>{% endfor %}
-        </ul>
-      </div>
-      {% endif %}
-    </div>
-
-    {% if roast %}
-    <div class="roast-box" id="roast-box" data-roast="{{ roast }}" data-verdict="{{ result.verdict }}">
-      🔥 {{ roast }}
-    </div>
-    <button class="share-btn" onclick="shareRoast()">📸 Copy roast card text</button>
-    {% endif %}
-
-    <div class="store-grid">
-      {% for s in store_links %}
-      <a class="store-btn" href="{{ s.url }}" target="_blank" onclick="trackStore('{{ s.name }}','{{ selected_game | e }}')">Steam</a>
-      {% endfor %}
-    </div>
-  </div>
-  {% endif %}
-
   <div id="browse" class="browse-head">
     <div>
-      <h2>Browse games</h2>
-      <small style="color:#8fa3c2;">{{ total_count }} games</small>
+      <h2>Game recommendations</h2>
+      <div class="browse-sub">{{ total_count }} recommended games.</div>
+      <div class="export-row">
+        <a href="#" onclick="exportCSV(event)">Export CSV</a>
+        <a href="#" onclick="exportJSON(event)">Export JSON</a>
+        <a href="#" onclick="copyDiscord(event)">Copy for Discord</a>
+      </div>
     </div>
   </div>
 
   <div class="tabs-row">
     <div class="left-tabs">
-      <a class="tab-link {% if tab == 'paid' %}active{% endif %}"
-         href="/?tab=paid&sort={{ sort }}&genre={{ genre }}">All games (Paid)</a>
-
-      <a class="tab-link {% if tab == 'free' %}active{% endif %}"
-         href="/?tab=free&sort={{ sort }}&genre={{ genre }}">Free games</a>
-      <form class="tab-search" method="GET" action="/">
-        <input type="hidden" name="tab" value="{{ tab }}">
-        <input type="hidden" name="sort" value="{{ sort }}">
-        <input type="hidden" name="genre" value="{{ genre }}">
-        <input name="q" value="{{ query }}" placeholder="Search {{ tab }} games...">
-        <button type="submit">Search</button>
-      </form>
-      <a class="tab-link {% if tab == 'indie' %}active{% endif %}"
-         href="/?tab=indie&sort={{ sort }}&genre={{ genre }}">Indie</a>
+      <a class="tab-link {% if tab == 'likely' %}active{% endif %}" href="/?tab=likely&sort={{ sort }}&genre={{ genre }}&cpu={{ cpu_value }}&gpu={{ gpu_value }}&ram={{ ram_value }}">Likely playable</a>
+      <a class="tab-link {% if tab == 'tweaks' %}active{% endif %}" href="/?tab=tweaks&sort={{ sort }}&genre={{ genre }}&cpu={{ cpu_value }}&gpu={{ gpu_value }}&ram={{ ram_value }}">Playable with tweaks</a>
+      <a class="tab-link {% if tab == 'all' %}active{% endif %}" href="/?tab=all&sort={{ sort }}&genre={{ genre }}&cpu={{ cpu_value }}&gpu={{ gpu_value }}&ram={{ ram_value }}">All games</a>
+      <a class="tab-link {% if tab == 'free' %}active{% endif %}" href="/?tab=free&sort={{ sort }}&genre={{ genre }}&cpu={{ cpu_value }}&gpu={{ gpu_value }}&ram={{ ram_value }}">Free to play</a>
+      <a class="tab-link {% if tab == 'indie' %}active{% endif %}" href="/?tab=indie&sort={{ sort }}&genre={{ genre }}&cpu={{ cpu_value }}&gpu={{ gpu_value }}&ram={{ ram_value }}">Indie</a>
+      <a class="tab-link {% if tab == 'matches' %}active{% endif %}" href="/?tab=matches&sort={{ sort }}&genre={{ genre }}&cpu={{ cpu_value }}&gpu={{ gpu_value }}&ram={{ ram_value }}">All matches</a>
+      <div class="tab-search">
+        <input id="search-input" name="q" value="{{ query }}" placeholder="Find a game by title" autocomplete="off"
+               oninput="showSuggestions(this.value)" onfocus="showSuggestions(this.value)">
+        <button type="button" onclick="submitSearch()">🔍</button>
+        <div id="suggestions" class="suggestions"></div>
+      </div>
     </div>
     <div class="sort-row">
       <span>Sort:</span>
       {% for s_code, s_name in sorts %}
-      <a href="/?tab={{ tab }}&sort={{ s_code }}&genre={{ genre }}&q={{ query }}"
+      <a href="/?tab={{ tab }}&sort={{ s_code }}&genre={{ genre }}&q={{ query }}&cpu={{ cpu_value }}&gpu={{ gpu_value }}&ram={{ ram_value }}"
          class="{% if sort == s_code %}active{% endif %}">{{ s_name }}</a>
       {% endfor %}
     </div>
@@ -366,7 +307,7 @@
 
   <div class="genre-row">
     {% for g in genres %}
-    <a href="/?genre={{ g.slug }}&tab={{ tab }}&sort={{ sort }}"
+    <a href="/?genre={{ g.slug }}&tab={{ tab }}&sort={{ sort }}&cpu={{ cpu_value }}&gpu={{ gpu_value }}&ram={{ ram_value }}"
        class="genre-pill {% if genre == g.slug %}active{% endif %}">
       <img class="genre-thumb" src="{{ g.img }}" alt="{{ g.name }}">
       {{ g.name }}
@@ -374,27 +315,37 @@
     {% endfor %}
   </div>
 
-  <div class="grid">
+  {% if cpu_value and gpu_value and ram_value %}
+  <div class="setup-bar">
+    <span>Your setup:</span>
+    <strong>{{ cpu_value }}</strong> · <strong>{{ gpu_value }}</strong> · <strong>{{ ram_value }} GiB RAM</strong>
+    <a href="#hardware" onclick="toggleHardware(event)">Change specs</a>
+  </div>
+  {% endif %}
+
+  <div class="grid" id="game-grid">
     {% for g in games %}
-    <div class="card">
+    <div class="card" data-name="{{ g.name }}" data-price="{{ g.price }}" data-rating="{{ g.rating }}" data-genres="{{ g.genres }}">
       <a class="card-link-wrap" href="{{ g.detail_url }}">
         <img src="{{ g.image }}" alt="{{ g.name }}">
         <div class="card-body">
           <h3>{{ g.name }}</h3>
+          {% if g.is_free %}<div class="free-label">Free to play</div>{% endif %}
           <div class="card-rating-row">
             <span class="rating-pct">{{ g.rating }}% positive</span>
             <span class="price-tag">{{ g.price }}</span>
           </div>
           <div class="reviews-count">{{ g.reviews }} reviews</div>
+          {% if g.badge %}
+          <span class="badge {{ g.tier }}"> {{ g.badge }}</span>
+          {% endif %}
           <p class="card-genres">{{ g.genres }}</p>
           <div class="card-links">
             {% for l in g.card_links %}
               {% if l.is_dl %}
-              <a class="card-link dl-link" href="{{ l.url }}"
-                 onclick="event.stopPropagation();">{{ l.name }}</a>
+              <a class="card-link dl-link" href="{{ l.url }}" onclick="event.stopPropagation();">{{ l.name }}</a>
               {% else %}
-              <a class="card-link" href="{{ l.url }}" target="_blank"
-                 onclick="event.stopPropagation();trackStore('{{ l.name }}','{{ g.name | e }}')">{{ l.name }}</a>
+              <a class="card-link" href="{{ l.url }}" target="_blank" onclick="event.stopPropagation();trackStore('{{ l.name }}','{{ g.name | e }}')">{{ l.name }}</a>
               {% endif %}
             {% endfor %}
           </div>
@@ -407,7 +358,7 @@
   <div class="pagination">
     <div>
       {% if page > 1 %}
-      <a class="page-btn" href="/?page={{ page-1 }}&tab={{ tab }}&sort={{ sort }}&genre={{ genre }}&q={{ query }}">‹ Previous</a>
+      <a class="page-btn" href="/?page={{ page-1 }}&tab={{ tab }}&sort={{ sort }}&genre={{ genre }}&q={{ query }}&cpu={{ cpu_value }}&gpu={{ gpu_value }}&ram={{ ram_value }}">‹ Previous</a>
       {% endif %}
     </div>
     <div class="page-center">
@@ -417,13 +368,16 @@
         <input type="hidden" name="sort" value="{{ sort }}">
         <input type="hidden" name="genre" value="{{ genre }}">
         <input type="hidden" name="q" value="{{ query }}">
+        <input type="hidden" name="cpu" value="{{ cpu_value }}">
+        <input type="hidden" name="gpu" value="{{ gpu_value }}">
+        <input type="hidden" name="ram" value="{{ ram_value }}">
         <input type="number" name="page" min="1" max="{{ total_pages }}" value="{{ page }}">
         <button type="submit">Go</button>
       </form>
     </div>
     <div>
       {% if page < total_pages %}
-      <a class="page-btn" href="/?page={{ page+1 }}&tab={{ tab }}&sort={{ sort }}&genre={{ genre }}&q={{ query }}">Next ›</a>
+      <a class="page-btn" href="/?page={{ page+1 }}&tab={{ tab }}&sort={{ sort }}&genre={{ genre }}&q={{ query }}&cpu={{ cpu_value }}&gpu={{ gpu_value }}&ram={{ ram_value }}">Next ›</a>
       {% endif %}
     </div>
   </div>
@@ -450,11 +404,11 @@
       <a href="#">CYRI Alternative</a>
     </div>
     <div class="footer-row">
-      <div>Pixelport 👾 — prices and reviews reflect the indexed Steam snapshot. Check Steam for current pricing.</div>
+      <div>Pixelport 👾 — prices reflect the live Steam Store API. Check Steam for current pricing.</div>
       <div class="socials">
         <a href="https://youtube.com/@yourchannel" target="_blank">YouTube</a>
         <a href="https://tiktok.com/@yourchannel" target="_blank">TikTok</a>
-        <a href="#">Privacy</a>
+        <a href="/privacy">Privacy</a>
       </div>
     </div>
   </div>
@@ -476,36 +430,27 @@
 </div>
 
 <script>
-  let voices = [];
-  function loadVoices() { if ('speechSynthesis' in window) voices = window.speechSynthesis.getVoices(); }
-  if ('speechSynthesis' in window) {
-    window.speechSynthesis.onvoiceschanged = loadVoices;
-    loadVoices();
-  }
+  const GAME_SUGGESTIONS = {{ game_list | tojson }};
 
-  function openModal() { document.getElementById('dx-modal').classList.add('open'); }
-  function closeModal() { document.getElementById('dx-modal').classList.remove('open'); }
-
-  function toggleHow(e) {
-    if (e) e.preventDefault();
-    document.getElementById('how-box').classList.toggle('open');
-  }
   function toggleHardware(e) {
     if (e) e.preventDefault();
     const body = document.getElementById('hw-body');
     const btn = document.getElementById('hw-toggle-btn');
     body.classList.toggle('collapsed');
-    btn.textContent = body.classList.contains('collapsed') ? 'Add your specs ▾' : 'Hide ▾';
-    if (!body.classList.contains('collapsed')) {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
+    btn.textContent = body.classList.contains('collapsed') ? 'Edit your specs ▾' : 'Hide ▾';
   }
+
+  function openModal() { document.getElementById('dx-modal').classList.add('open'); }
+  function closeModal() { document.getElementById('dx-modal').classList.remove('open'); }
 
   function setPills(cpu, gpu, ram) {
     document.getElementById('cpu-input').value = cpu;
     document.getElementById('gpu-input').value = gpu;
     document.getElementById('ram-select').value = ram;
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function tryExample() {
+    setPills('Intel Core i5-8250U', 'Intel UHD Graphics 620', '8');
   }
 
   function parseDxdiag(e) {
@@ -522,7 +467,7 @@
       if (gpuMatch) { document.getElementById('gpu-input').value = gpuMatch[1].trim(); filled.push("GPU: " + gpuMatch[1].trim()); }
       if (ramMatch) {
         const gb = Math.round(parseInt(ramMatch[1], 10) / 1024);
-        const val = gb >= 16 ? "16" : (gb >= 8 ? "8" : (gb >= 4 ? "4" : "2"));
+        const val = gb >= 16 ? "16" : (gb >= 8 ? "8" : (gb >= 4 ? "4" : "4"));
         document.getElementById('ram-select').value = val;
         filled.push("RAM: ~" + gb + " GB");
       }
@@ -533,67 +478,6 @@
     };
     reader.readAsText(file);
   }
-
-  function trackStore(store, game) {
-    fetch('/track', {
-      method: 'POST',
-      headers: {'Content-Type': 'application/json'},
-      body: JSON.stringify({store: store, game: game})
-    });
-  }
-
-  function pickVoice(gender) {
-    const vlist = voices.length ? voices : window.speechSynthesis.getVoices();
-    const femaleRx = /zira|aria|jenny|michelle|samantha|victoria|female/i;
-    const maleRx = /david|mark|guy|alex|daniel|george|male/i;
-    const f = vlist.find(v => femaleRx.test(v.name));
-    const m = vlist.find(v => maleRx.test(v.name));
-    if (gender === 'female') return f || vlist.find(v => /en/i.test(v.lang)) || vlist[0] || null;
-    return m || vlist.find(v => /en/i.test(v.lang)) || vlist[0] || null;
-  }
-
-  function speakRoast(text, verdict) {
-    if (!('speechSynthesis' in window)) return;
-    window.speechSynthesis.cancel();
-    const utter = new SpeechSynthesisUtterance(text);
-    utter.lang = 'en-US';
-    if (verdict.includes("HARD TO RUN")) { utter.pitch = 1.45; utter.rate = 1.2; utter.voice = pickVoice('female'); }
-    else if (verdict.includes("PLAYABLE")) { utter.pitch = 0.9; utter.rate = 1.1; utter.voice = pickVoice('male'); }
-    else { utter.pitch = 1.3; utter.rate = 1.05; utter.voice = pickVoice('female'); }
-    window.speechSynthesis.speak(utter);
-  }
-
-  function shareRoast() {
-    const box = document.getElementById('roast-box');
-    if (!box) return;
-    const text = `👾 Pixelport roasted my PC:\n"${box.getAttribute('data-roast')}"\nVerdict: ${box.getAttribute('data-verdict')}\nCheck yours → pixelport.com`;
-    navigator.clipboard.writeText(text).then(() => {
-      const btn = event.target;
-      btn.textContent = '✅ Copied! Paste it anywhere';
-      setTimeout(() => btn.textContent = '📸 Copy roast card text', 2200);
-    });
-  }
-
-  const FPS_MULT = [1.0, 0.7, 0.45, 0.28];
-  function updateFps() {
-    const box = document.querySelector('.fps-slider-box');
-    if (!box) return;
-    const raw = parseFloat(box.getAttribute('data-fps-raw')) || 30;
-    const range = document.getElementById('fps-res-range');
-    const sel = document.getElementById('fps-res');
-    const num = document.getElementById('fps-live-num');
-    const idx = parseInt(range.value, 10);
-    if (sel) sel.selectedIndex = idx;
-    const val = Math.max(5, Math.round(raw * FPS_MULT[idx]));
-    if (num) num.textContent = val;
-  }
-  document.addEventListener('change', (e) => {
-    if (e.target.id === 'fps-res') {
-      const map = { "1.0": 0, "0.7": 1, "0.45": 2, "0.28": 3 };
-      const r = document.getElementById('fps-res-range');
-      if (r) { r.value = map[e.target.value] ?? 1; updateFps(); }
-    }
-  });
 
   function toggleDeck(el) {
     const cpu = document.getElementById('cpu-input');
@@ -616,69 +500,81 @@
     }
   }
 
-  window.addEventListener('load', () => {
-    loadVoices();
-    const deckCheck = document.getElementById('deck-check');
-    if (deckCheck && deckCheck.checked) toggleDeck(deckCheck);
-    const roastEl = document.getElementById('roast-box');
-    if (roastEl) {
-      roastEl.title = 'Click to hear the roast again';
-      roastEl.addEventListener('click', () => {
-        speakRoast(roastEl.getAttribute('data-roast'), roastEl.getAttribute('data-verdict') || '');
-      });
+  function showSuggestions(val) {
+    const box = document.getElementById('suggestions');
+    const q = (val || '').toLowerCase().trim();
+    if (!q) { box.classList.remove('open'); box.innerHTML = ''; return; }
+    const matches = GAME_SUGGESTIONS.filter(g => g.toLowerCase().includes(q)).slice(0, 8);
+    if (!matches.length) { box.classList.remove('open'); box.innerHTML = ''; return; }
+    box.innerHTML = matches.map(m => `<div class="suggestion-item" onclick="pickSuggestion('${m.replace(/'/g, "\\'")}')">${m}</div>`).join('');
+    box.classList.add('open');
+  }
+  function pickSuggestion(name) {
+    document.getElementById('search-input').value = name;
+    document.getElementById('suggestions').classList.remove('open');
+    submitSearch();
+  }
+  function submitSearch() {
+    const q = document.getElementById('search-input').value.trim();
+    const url = new URL(window.location.href);
+    if (q) url.searchParams.set('q', q); else url.searchParams.delete('q');
+    window.location.href = url.toString();
+  }
+  document.addEventListener('click', (e) => {
+    if (!e.target.closest('.tab-search')) {
+      const s = document.getElementById('suggestions');
+      if (s) s.classList.remove('open');
     }
   });
 
-  function autoFillPC() {
-    const cores = navigator.hardwareConcurrency || 4;
-    const mem = navigator.deviceMemory || 8;
-    const screenRes = `${window.screen.width}x${window.screen.height}`;
-    const ua = navigator.userAgent;
-    let os = "Unknown OS";
-    if (ua.includes("Windows")) os = "Windows";
-    else if (ua.includes("Mac")) os = "macOS";
-    else if (ua.includes("Android")) os = "Android";
-    else if (ua.includes("Linux")) os = "Linux";
-    let cpuHint = cores <= 2 ? "2-Thread CPU — select exact model"
-      : cores <= 4 ? "4-Thread CPU — select exact model"
-      : cores <= 8 ? "8-Thread CPU — select exact model"
-      : "High-Core CPU — select exact model";
-    let gpuGuess = "Intel HD Graphics 4000";
-    let rawRenderer = "";
-    try {
-      const canvas = document.createElement("canvas");
-      const gl = canvas.getContext("webgl") || canvas.getContext("experimental-webgl");
-      if (gl) {
-        const ext = gl.getExtension("WEBGL_debug_renderer_info");
-        if (ext) {
-          rawRenderer = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL);
-          const r = rawRenderer.toLowerCase();
-          if (r.includes("rtx 40")) gpuGuess = "RTX 4070";
-          else if (r.includes("rtx 30")) gpuGuess = "RTX 3060";
-          else if (r.includes("rtx 20")) gpuGuess = "RTX 2060";
-          else if (r.includes("gtx 16")) gpuGuess = "GTX 1650";
-          else if (r.includes("gtx 10")) gpuGuess = "GTX 1050";
-          else if (r.includes("gtx 750")) gpuGuess = "GTX 750 Ti";
-          else if (r.includes("rx 6")) gpuGuess = "RX 6600";
-          else if (r.includes("rx 5")) gpuGuess = "RX 580";
-          else if (r.includes("vega")) gpuGuess = "AMD Radeon Vega 8";
-          else if (r.includes("iris")) gpuGuess = "Intel Iris Xe";
-          else if (r.includes("hd graphics 620")) gpuGuess = "Intel HD Graphics 620";
-          else if (r.includes("hd graphics 520")) gpuGuess = "Intel HD Graphics 520";
-          else if (r.includes("uhd")) gpuGuess = "Intel UHD 620";
-          else if (r.includes("intel")) gpuGuess = "Intel HD Graphics 4000";
-        }
-      }
-    } catch (e) {}
-    const cpuInput = document.getElementById("cpu-input");
-    cpuInput.value = "";
-    cpuInput.placeholder = cpuHint;
-    document.getElementById("gpu-input").value = gpuGuess;
-    document.getElementById("ram-select").value = ["2","4","8"].includes(String(mem)) ? String(mem) : "8";
-    const info = document.getElementById("detected-info");
-    info.style.display = "block";
-    info.innerHTML = `Detected: <strong>${os}</strong> · ${cores} threads · Screen ${screenRes} · Est. RAM ${mem >= 8 ? "8+ GB" : mem + " GB"} · GPU: ${rawRenderer || "hidden"}. Pick exact CPU from dropdown.`;
+  function trackStore(store, game) {
+    fetch('/track', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({store: store, game: game})
+    });
   }
+
+  function exportCSV(e) {
+    e.preventDefault();
+    const cards = document.querySelectorAll('.card');
+    let rows = ["Name,Price,Rating,Genres"];
+    cards.forEach(c => {
+      const name = (c.dataset.name || "").replace(/"/g, '""');
+      rows.push(`"${name}","${c.dataset.price || ''}","${c.dataset.rating || ''}%","${c.dataset.genres || ''}"`);
+    });
+    const blob = new Blob([rows.join("\n")], {type: "text/csv"});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = "pixelport-games.csv";
+    a.click();
+  }
+  function exportJSON(e) {
+    e.preventDefault();
+    const cards = document.querySelectorAll('.card');
+    const data = [];
+    cards.forEach(c => data.push({
+      name: c.dataset.name, price: c.dataset.price, rating: c.dataset.rating, genres: c.dataset.genres
+    }));
+    const blob = new Blob([JSON.stringify(data, null, 2)], {type: "application/json"});
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = "pixelport-games.json";
+    a.click();
+  }
+  function copyDiscord(e) {
+    e.preventDefault();
+    const cards = document.querySelectorAll('.card');
+    let txt = "**My Pixelport games:**\n";
+    cards.forEach(c => txt += `• ${c.dataset.name} — ${c.dataset.price || '?'}\n`);
+    navigator.clipboard.writeText(txt);
+    alert("Copied for Discord!");
+  }
+
+  window.addEventListener('load', () => {
+    const deckCheck = document.getElementById('deck-check');
+    if (deckCheck && deckCheck.checked) toggleDeck(deckCheck);
+  });
 </script>
 </body>
 </html>
